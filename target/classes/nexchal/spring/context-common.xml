@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:cache="http://www.springframework.org/schema/cache"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+       			http://www.springframework.org/schema/cache http://www.springframework.org/schema/cache/spring-cache.xsd
+       			http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <!-- component-scan 설정-->
+	<context:component-scan base-package="nexchal,egovframework">
+		<context:include-filter type="annotation" expression="org.springframework.stereotype.Service"/>
+		<context:include-filter type="annotation" expression="org.springframework.stereotype.Repository"/>
+		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
+		<context:exclude-filter type="annotation" expression="org.springframework.web.bind.annotation.RestController"/>
+	</context:component-scan>
+
+    <!-- 메시지소스빈 설정 -->
+    <bean id="egovMessageSource" class="egovframework.com.cmm.EgovMessageSource">
+        <property name="reloadableResourceBundleMessageSource">
+            <ref bean="messageSource" />
+        </property> 
+    </bean>
+    
+    <!-- 프로퍼티 파일 위치 설정 -->
+    <bean id="messageSource" class="egovframework.com.cmm.util.EgovWildcardReloadableResourceBundleMessageSource">
+        <property name="egovBasenames">
+            <list>
+                <value>classpath:/nexchal/message/com/**</value>
+                <value>classpath:/org/egovframe/rte/fdl/idgnr/messages/idgnr</value>
+                <value>classpath:/org/egovframe/rte/fdl/property/messages/properties</value>
+            </list>
+        </property>
+        <property name="cacheSeconds">
+            <value>360</value>
+        </property>
+    </bean>
+    
+    <!-- Exception 발생시 후처리용 별도작업을 위해 실행환경의 LeveaTrace를 활용하도록 설정 -->
+    <bean id="leaveaTrace" class="org.egovframe.rte.fdl.cmmn.trace.LeaveaTrace">
+        
+    </bean>
+    
+    <!-- Exception 발생시 후처리용 별도작업을 위해 실행환경의  AntPathMatcher 를 활용하도록 설정 -->
+    <bean id="antPathMater" class="org.springframework.util.AntPathMatcher" />
+    <!-- Exception 발생시 후처리용 별도작업을 위해 실행환경의  DefaultTraceHandler 를 활용하도록 설정 org.egovframe.rte.fdl.cmmn.trace.handler.DefaultTraceHandler -->
+    <bean id="defaultTraceHandler" class="nexchal.err.hndlr.GnrTraceHandler" />
+        
+    <!-- For Pagination Tag 설정-->
+    <bean id="imageRenderer" class="nexchal.com.paging.ImagePaginationRenderer"/>
+    <bean id="paginationManager" class="org.egovframe.rte.ptl.mvc.tags.ui.pagination.DefaultPaginationManager">
+        <property name="rendererType">
+            <map>
+                <entry key="image" value-ref="imageRenderer"/> 
+            </map>
+        </property>
+    </bean>
+    
+    <!-- MULTIPART RESOLVERS -->
+    <!-- regular spring resolver -->    
+    <bean id="spring.RegularCommonsMultipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+        <property name="maxUploadSize" value="100000000" />
+        <property name="maxInMemorySize" value="100000000" />
+    </bean>
+    <!-- custom multi file resolver -->    
+    <bean id="local.MultiCommonsMultipartResolver" class="egovframework.com.cmm.file.EgovMultipartResolver">
+        <property name="maxUploadSize" value="100000000" />
+        <property name="maxInMemorySize" value="100000000" />
+    </bean>
+    <!-- choose one from above and alias it to the name Spring expects -->
+    <!-- alias name="local.MultiCommonsMultipartResolver" alias="multipartResolver" /-->
+    <alias name="spring.RegularCommonsMultipartResolver" alias="multipartResolver" />
+    
+    <bean id="jsonView" class="org.springframework.web.servlet.view.json.MappingJackson2JsonView">
+    	<property name="contentType" value="application/json;charset=UTF-8"></property>
+    </bean>
+    
+    
+    <cache:annotation-driven cache-manager="cacheManager" />    
+    
+    <bean id="cacheManager" class="org.springframework.cache.ehcache.EhCacheCacheManager">
+    	<property name="cacheManager" ref="ehcache"></property>    	
+    </bean>
+    
+    <bean id="ehcache" class="org.springframework.cache.ehcache.EhCacheManagerFactoryBean">
+    	<property name="configLocation" value="classpath:/nexchal/ehcache/ehcache.xml"></property>
+    	<property name="shared" value="true"></property>
+    </bean>
+    
+        
+</beans>

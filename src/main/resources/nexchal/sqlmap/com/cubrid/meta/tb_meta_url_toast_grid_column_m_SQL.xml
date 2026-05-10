@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="toastGridColumn">	
+
+	
+	<sql id="conditionSql">
+		<if test="header != null and header != '' ">
+			<![CDATA[ 
+			AND A.HEADER LIKE '%' || #{header} || '%'
+			]]>
+		</if>
+		
+		<if test="name != null and name != '' ">
+			<![CDATA[
+			AND A.[NAME] LIKE '%' || #{name} || '%' 
+			 ]]>
+		</if>
+		
+		<if test="url != null and url != '' ">
+			<![CDATA[ 
+			AND URL = #{url}
+			]]>
+		</if>
+		
+		<if test="clickHndlrMethod != null and clickHndlrMethod != '' ">
+			<![CDATA[ 
+			AND CLICK_HNDLR_METHOD LIKE '%' || #{clickHndlrMethod} || '%'
+			]]>
+		</if>
+		
+		<if test="filterType != null and filterType != '' ">
+			<![CDATA[ 
+				AND FILTER_TYPE LIKE '%' || #{filterType} || '%'
+			]]>
+		</if>
+		
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			AND URL LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>				
+		
+		<if test="keyFieldYn != null and keyFieldYn != '' ">
+			<![CDATA[ 
+			AND KEY_FIELD_YN = #{keyFieldYn}
+			]]>
+		</if>				
+		
+		<if test="tbMetaUrlToastGridInfoMSq != null and tbMetaUrlToastGridInfoMSq != '' ">
+			<![CDATA[ 
+			AND A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tbMetaUrlToastGridInfoMSq}
+			]]>
+		</if>				
+		
+		
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT			
+			A.TB_META_URL_TOAST_GRID_COLUMN_M_SQ,
+			A.HEADER,
+			A.[NAME] AS "NAME" ,
+			A.FORMATTER,
+			A.REQUIRED,
+			A.EDITOR_TYPE,
+			A.[DATA_TYPE]  AS "DATA_TYPE" ,
+			A.KEY_FIELD_YN,
+			A.COLUMN_ORD,
+			A.HIDDEN,
+			A.ELLIPSIS,
+			A.CLASSNAME,
+			A.ALIGN,
+			A.CLICK_HNDLR_METHOD,
+			A.COLUMN_WIDTH,
+			A.SEND_DATA_TO,
+			ROW_NUMBER() OVER(ORDER BY COLUMN_ORD asc) as RN ,
+			A.TB_META_URL_TOAST_GRID_INFO_M_SQ ,
+			A.FILTER_TYPE,
+			A.RESIZABLE,
+			C.URL
+		FROM
+			TB_META_URL_TOAST_GRID_COLUMN_M A
+			, TB_META_URL_TOAST_GRID_INFO_M B
+			, COMTNPROGRMLIST C
+		WHERE
+			A.TB_META_URL_TOAST_GRID_INFO_M_SQ = B.TB_META_URL_TOAST_GRID_INFO_M_SQ
+			AND B.PROGRM_FILE_NM = C.PROGRM_FILE_NM
+			AND A.DEL_YN <> 'Y'
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+		ORDER BY
+			COLUMN_ORD
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY COLUMN_ORD desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>
+		<![CDATA[			
+	]]>	
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_TOAST_GRID_COLUMN_M_SQ desc) pagingRn,
+			TB.* 
+		FROM 
+		(
+	]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		) TB				
+	]]>
+	</select>
+	
+	
+	
+</mapper>

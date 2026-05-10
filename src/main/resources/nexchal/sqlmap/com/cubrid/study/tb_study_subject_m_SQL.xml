@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="tblStudySubject">	
+
+	<resultMap id="resultMapObj" type="egovframework.com.study.vo.StudySubjectVO">		
+		
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="delYn" column="DEL_YN" />
+		<result property="rn" column="RN" />
+		
+		<result property="tbStudySubjectMSq" column="TB_STUDY_SUBJECT_M_SQ" />
+		<result property="subjectNm" column="SUBJECT_NM" />
+		<result property="day1StudyYn" column="DAY1_STUDY_YN" /> 
+		<result property="day2StudyYn" column="DAY2_STUDY_YN" />
+		<result property="day3StudyYn" column="DAY3_STUDY_YN" /> 
+		<result property="finishYn" column="FINISH_YN" />
+		<result property="categoryId" column="CATEGORY_ID" />
+		<result property="questionCnt" column="QUESTION_CNT" />
+		<result property="subjectPriority" column="SUBJECT_PRIORITY" />
+		
+		
+		
+		
+		
+	</resultMap>
+	
+	<sql id="conditionSql">
+		<if test="tbStudySubjectMSq != null and tbStudySubjectMSq != ''">
+			<![CDATA[
+			AND TB_STUDY_SUBJECT_M_SQ = #{tbStudySubjectMSq}
+			]]>
+		</if>
+		
+		<choose>
+			<when test="categoryId != null and categoryId.contains('_ALL')">
+				<![CDATA[
+				AND CATEGORY_ID LIKE replace(#{categoryId} , '_ALL', '') || '%'
+				]]>
+			</when>
+					
+			<when test="categoryId != null and categoryId != ''">
+				<![CDATA[
+				AND CATEGORY_ID = #{categoryId}
+				]]>
+			</when>
+		</choose>		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<include refid="conditionSql"/>
+		<if test="subjectNm != null and subjectNm != ''">
+			<![CDATA[
+			AND lower(trim(SUBJECT_NM)) LIKE '%' || lower(trim(#{subjectNm})) || '%'
+			]]>
+		</if>
+		<if test="day1StudyYn != null and day1StudyYn != '' ">
+			<![CDATA[
+			AND DAY1_STUDY_YN = #{day1StudyYn}
+			]]>
+		</if>
+		<if test="day2StudyYn != null and day2StudyYn != '' ">
+			<![CDATA[
+			AND DAY2_STUDY_YN = #{day2StudyYn}
+			]]>
+		</if>
+		<if test="day3StudyYn != null and day3StudyYn != '' ">
+			<![CDATA[
+			AND DAY3_STUDY_YN = #{day3StudyYn}
+			]]>
+		</if>		
+		
+		<if test="finishYn != null and finishYn != '' ">
+			<![CDATA[
+			AND FINISH_YN = #{finishYn}
+			]]>
+		</if>
+		
+		<if test="searchCategoryId != null and searchCategoryId != '' ">
+			<![CDATA[
+			AND lower(trim(CATEGORY_ID)) LIKE '%' || lower(trim(#{searchCategoryId})) || '%'
+			]]>
+		</if>
+		
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT 
+			TB_STUDY_SUBJECT_M_SQ
+			, SUBJECT_NM
+			, FRST_REGISTER_ID
+			, FRST_REGIST_PNTTM
+			, LAST_UPDUSR_ID
+			, LAST_UPDT_PNTTM
+			, DEL_YN
+			, DAY1_STUDY_YN
+			, DAY2_STUDY_YN
+			, DAY3_STUDY_YN
+			, FINISH_YN
+			, CATEGORY_ID
+			, SUBJECT_PRIORITY
+			, ( SELECT COUNT(*) FROM TB_STUDY_QUESTION_M B WHERE A.TB_STUDY_SUBJECT_M_SQ = B.TB_STUDY_SUBJECT_M_SQ AND B.DEL_YN <> 'Y' ) QUESTION_CNT			
+		]]>	
+				<![CDATA[
+				, ROW_NUMBER() OVER(ORDER BY SUBJECT_PRIORITY ASC) as RN
+				]]>
+	<![CDATA[
+		FROM TB_STUDY_SUBJECT_M A WHERE DEL_YN <> 'Y'
+	]]>
+	</sql>
+	
+	
+	<sql id="selectSqlForMng">
+	<![CDATA[			
+		SELECT 
+			TB_STUDY_SUBJECT_M_SQ
+			, SUBJECT_NM
+			, FRST_REGISTER_ID
+			, FRST_REGIST_PNTTM
+			, LAST_UPDUSR_ID
+			, LAST_UPDT_PNTTM
+			, DEL_YN
+			, DAY1_STUDY_YN
+			, DAY2_STUDY_YN
+			, DAY3_STUDY_YN
+			, FINISH_YN
+			, CATEGORY_ID
+			, SUBJECT_PRIORITY
+			, ( SELECT COUNT(*) FROM TB_STUDY_QUESTION_M B WHERE A.TB_STUDY_SUBJECT_M_SQ = B.TB_STUDY_SUBJECT_M_SQ AND B.DEL_YN <> 'Y' ) QUESTION_CNT			
+		]]>	
+	
+				<![CDATA[
+				, ROW_NUMBER() OVER(ORDER BY TB_STUDY_SUBJECT_M_SQ ASC) as RN
+				]]>
+		
+	<![CDATA[
+		FROM TB_STUDY_SUBJECT_M A WHERE DEL_YN <> 'Y'
+	]]>
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+	]]>
+		<![CDATA[
+			ROW_NUMBER() OVER(ORDER BY SUBJECT_PRIORITY asc) pagingRn,
+		]]>
+		
+				
+	<![CDATA[
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+	
+	<select id="selectPagingForMng" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+	]]>
+
+			<![CDATA[
+			ROW_NUMBER() OVER(ORDER BY TB_STUDY_SUBJECT_M_SQ desc) pagingRn,
+			]]>
+				
+	<![CDATA[
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSqlForMng"></include>		
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>	
+	
+	</select>	
+	
+</mapper>

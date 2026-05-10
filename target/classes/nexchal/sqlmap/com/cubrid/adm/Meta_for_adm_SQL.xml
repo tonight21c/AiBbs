@@ -1,0 +1,1064 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="admSimpleDao">
+	
+		
+	<!-- manage.do 프로그램 생성 -->
+	<update id="modifyManageProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'Manage'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = #{manageSubjectKor} || '관리' ,
+				PROGRM_STRE_PATH =  '/adm/' || #{mng_type} || '/manage' || #{path} ,				
+				URL = '/adm/' || #{mng_type} || '/manage' || #{path}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{progrmFileNmPre} || #{manageSubject} || 'Manage' ,
+	      	#{manageSubjectKor} || '관리' ,
+	      	'/adm/' || #{mng_type} || '/manage' || #{path} ,
+	      	'/adm/' || #{mng_type} || '/manage' || #{path}
+	      )
+	]]>		
+	</update>	
+	
+	<!-- ajaxLst 프로그램 생성 -->	
+	<update id="modifyAjaxLstProgrm" parameterType="map">
+	<![CDATA[	
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Lst'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = 'Ajax' || #{manageSubjectKor} || '목록' ,
+				PROGRM_STRE_PATH = '/adm/' || #{mng_type} || '/manage' || #{path} ,				
+				URL =  '/grid/data/adm/' || #{mng_type} || #{path}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Lst' ,
+	      	'Ajax' || #{manageSubjectKor} || '목록' ,
+	      	'/adm/' || #{mng_type} || '/manage' || #{path} ,
+	      	'/grid/data/adm/' || #{mng_type} || #{path}
+	      )		
+	]]>		
+	</update>
+	
+	<!-- ajaxUpdate 프로그램 생성 -->
+	<update id="modifyAjaxUpdateProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Update'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = 'Ajax' || #{manageSubjectKor} || '수정' ,
+				PROGRM_STRE_PATH = '/adm/' || #{mng_type} || '/manage' || #{path} ,				
+				URL = '/adm/' || #{mng_type} || '/grid/modify' || #{path}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Update' ,
+	      	'Ajax' || #{manageSubjectKor} || '수정' ,
+	      	'/adm/' || #{mng_type} || '/manage' || #{path} ,
+	      	'/adm/' || #{mng_type} || '/grid/modify' || #{path}	      	
+	      )	
+	]]>		
+	</update>
+	
+	<!-- ajaxUpdate 프로그램 생성 -->
+	<update id="modifyAjaxUpdateFrmProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'UpdateFrm'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = 'Ajax' || #{manageSubjectKor} || '수정폼' ,
+				PROGRM_STRE_PATH = '/adm/' || #{mng_type} || '/manage' || #{path} ,				
+				URL = '/ajax/form/modify/adm/' || #{mng_type} || #{path}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'UpdateFrm' ,
+	      	'Ajax' || #{manageSubjectKor} || '수정폼' ,
+	      	'/adm/' || #{mng_type} || '/manage' || #{path} ,
+	      	'/ajax/form/modify/adm/' || #{mng_type} || #{path} 
+	      )	
+	]]>		
+	</update>
+	
+	<!-- ajaxDelete 프로그램 생성 -->
+	<update id="modifyAjaxDeleteProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Delete'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = 'Ajax' || #{manageSubjectKor} || '삭제' ,
+				PROGRM_STRE_PATH = '/adm/' || #{mng_type} || '/manage' || #{path} ,				
+				URL = '/adm/' || #{mng_type} || '/grid/delete' || #{path}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Delete' ,
+	      	'Ajax' || #{manageSubjectKor} || '삭제' ,
+	      	'/adm/' || #{mng_type} || '/manage' || #{path} ,
+	      	'/adm/' || #{mng_type} || '/grid/delete' || #{path}
+	      )	
+	]]>		
+	</update>	
+	
+	<!-- ajaxDelete 프로그램 생성 -->
+	<update id="modifyAjaxInsertProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Insert'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = 'Ajax' || #{manageSubjectKor} || '등록' ,
+				PROGRM_STRE_PATH = '/adm/' || #{mng_type} || '/manage' || #{path} ,				
+				URL = '/adm/' || #{mng_type} || '/grid/insert' || #{path}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Insert' ,
+	      	'Ajax' || #{manageSubjectKor} || '등록' ,
+	      	'/adm/' || #{mng_type} || '/manage' || #{path} ,
+	      	'/adm/' || #{mng_type} || '/grid/regist' || #{path}
+	      )	
+	]]>		
+	</update>
+	
+	<!-- ExcelDownload 프로그램 생성 -->
+	<update id="modifyExcelDownloadProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'ExcelDownload'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = #{manageSubjectKor} || '다운로드' ,
+				PROGRM_STRE_PATH = '/adm/' || #{mng_type} || '/manage' || #{path} ,				
+				URL = '/excel/down/adm/' || #{mng_type} || #{path}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{progrmFileNmPre} || #{manageSubject} || 'ExcelDownload' ,
+	      	#{manageSubjectKor} || '다운로드' ,
+	      	'/adm/' || #{mng_type} || '/manage' || #{path} ,
+	      	'/excel/down/adm/' || #{mng_type} || #{path}
+	      )	
+	]]>		
+	</update>
+	
+	<!-- table create info 정보 생성 -->
+	<update id="modifyTblCreateInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_M C
+		USING DB_ROOT		
+		ON (
+			C.TB_META_URL_TBL_CUD_M_SQ = #{tb_meta_url_tbl_cud_m_sq_c} )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET	         	
+		         	C.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Update'
+		         	, C.TABLE_NAME = #{table_name} , C.CUD_GB = 'C'
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( 
+		      C.TB_META_URL_TBL_CUD_M_SQ,
+		      C.TABLE_NAME,  
+		      C.PROGRM_FILE_NM,		      
+		      C.CUD_GB )
+		      
+		      VALUES ( 
+				#{tb_meta_url_tbl_cud_m_sq_c}
+				,  #{table_name}
+		      	, #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Update'  
+		      	, 'C' )
+	]]>		
+	</update>
+	
+	
+	<!-- table create info 정보 생성 -->
+	<update id="modifyTblCreateColumnInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_D C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 D.COLUMN_NAME  = C.COLUMN_NAME 
+		 AND D.TABLE_NAME = #{table_name} 
+		 AND C.TB_META_URL_TBL_CUD_M_SQ = #{tb_meta_url_tbl_cud_m_sq_c} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET	        
+				C.COLUMN_NAME = D.COLUMN_NAME 	,
+		    	C.INPUT_NAME = to_camel_case(D.COLUMN_NAME)
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( 
+		      	C.TB_META_URL_TBL_CUD_D_SQ,
+				C.TB_META_URL_TBL_CUD_M_SQ,					
+				C.COLUMN_NAME,
+				C.INPUT_NAME )
+		      
+		      VALUES ( sq_meta_url_tbl_cud_d.nextVal , #{tb_meta_url_tbl_cud_m_sq_c}, D.COLUMN_NAME, to_camel_case(D.COLUMN_NAME) )
+	]]>		
+	</update>
+	
+	<!-- table update info 정보 생성 -->
+	<update id="modifyTblUpdateInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_M C
+		USING DB_ROOT		
+		ON (
+			C.TB_META_URL_TBL_CUD_M_SQ = #{tb_meta_url_tbl_cud_m_sq_u}  )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET	         	
+		         	C.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Update'
+		         	, C.TABLE_NAME = #{table_name} , C.CUD_GB = 'U'
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( 
+		      C.TB_META_URL_TBL_CUD_M_SQ,
+		      C.TABLE_NAME,  
+		      C.PROGRM_FILE_NM,		      
+		      C.CUD_GB )
+		      
+		      VALUES ( 
+				#{tb_meta_url_tbl_cud_m_sq_u}
+				,  #{table_name}
+		      	, #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Update'  
+		      	, 'U' )
+	]]>		
+	</update>
+	
+	<!-- table update info 정보 생성 -->
+	<update id="modifyTblUpdateColumnInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_D C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 D.COLUMN_NAME  = C.COLUMN_NAME 
+		 AND D.TABLE_NAME = #{table_name} 
+		 AND C.TB_META_URL_TBL_CUD_M_SQ = #{tb_meta_url_tbl_cud_m_sq_u} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET	         	
+		    	C.COLUMN_NAME = D.COLUMN_NAME 	,
+		    	C.INPUT_NAME = to_camel_case(D.COLUMN_NAME)
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( 
+		      	C.TB_META_URL_TBL_CUD_D_SQ,
+				C.TB_META_URL_TBL_CUD_M_SQ,	
+				C.COLUMN_NAME,
+				C.INPUT_NAME  )
+		      
+		      VALUES ( sq_meta_url_tbl_cud_d.nextVal , #{tb_meta_url_tbl_cud_m_sq_u}, D.COLUMN_NAME, to_camel_case(D.COLUMN_NAME) )
+	]]>		
+	</update>
+	
+	<!-- table update info 정보 생성 -->
+	<update id="modifyTblDeleteInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_M C
+		USING DB_ROOT		
+		ON (
+			C.TB_META_URL_TBL_CUD_M_SQ = #{tb_meta_url_tbl_cud_m_sq_d} )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET	         	
+		         	C.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Delete'
+		         	, C.TABLE_NAME = #{table_name} , C.CUD_GB = 'D'
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( 
+		      C.TB_META_URL_TBL_CUD_M_SQ,
+		      C.TABLE_NAME,  
+		      C.PROGRM_FILE_NM,		      
+		      C.CUD_GB )
+		      
+		      VALUES ( 
+				#{tb_meta_url_tbl_cud_m_sq_d}
+				,  #{table_name}
+		      	, #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Delete'  
+		      	, 'D' )
+	]]>		
+	</update>
+	
+	<!-- table delete info 정보 생성 -->
+	<update id="modifyTblDeleteColumnInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_D C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 D.COLUMN_NAME  = C.COLUMN_NAME 
+		 AND D.TABLE_NAME = #{table_name} 
+		 AND C.TB_META_URL_TBL_CUD_M_SQ = #{tb_meta_url_tbl_cud_m_sq_d} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET	         	
+		    	C.COLUMN_NAME = D.COLUMN_NAME 	,
+		    	C.INPUT_NAME = to_camel_case(D.COLUMN_NAME)
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( 
+		      	C.TB_META_URL_TBL_CUD_D_SQ,
+				C.TB_META_URL_TBL_CUD_M_SQ,	
+				C.COLUMN_NAME,
+				C.INPUT_NAME  )
+		      
+		      VALUES ( sq_meta_url_tbl_cud_d.nextVal , #{tb_meta_url_tbl_cud_m_sq_d}, D.COLUMN_NAME, to_camel_case(D.COLUMN_NAME) )
+	]]>		
+	</update>
+	
+	<!-- 검색 폼 정보 생성 -->
+	<update id="modifyUriSearchFrmInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SEARCH_FRM_M C
+		USING	DB_ROOT
+		ON (  C.PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'Manage'  )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.[action] = '#;' , CSS_CLASS = 'local_sch03 local_sch'
+		 WHEN NOT MATCHED THEN
+      INSERT ( C.TB_META_URL_SEARCH_FRM_M_SQ, C.PROGRM_FILE_NM, CSS_CLASS)
+      VALUES ( #{tb_meta_url_search_frm_m_sq}, #{progrmFileNmPre} || #{manageSubject} || 'Manage' , 'local_sch03 local_sch')
+	]]>		
+	</update>
+	
+	<!-- 검색 폼 정보 생성 -->
+	<update id="modifyUriSearchInputInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SEARCH_INPUT_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       B.DEF_ORDER
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 to_camel_case(D.COLUMN_NAME)  = C.INPUT_NAME 
+		 AND D.TABLE_NAME = #{table_name} 
+		 AND C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq} )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.TITLE = D.COLUMN_KOR , input_class = 'frm_input' 
+		         , C.INPUT_NAME = to_camel_case(D.COLUMN_NAME) 
+		         , C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq} 
+		         , INPUT_ORD = D.DEF_ORDER + 2
+		 WHEN NOT MATCHED THEN
+      INSERT ( tb_meta_url_search_input_m_sq,  C.TB_META_URL_SEARCH_FRM_M_SQ, C.TITLE, C.INPUT_NAME, C.INPUT_TYPE,  C.INPUT_CLASS, C.INPUT_ORD)
+      VALUES ( sq_meta_url_search_input_m.nextVal, #{tb_meta_url_search_frm_m_sq}, D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), 'text', 'frm_input', D.DEF_ORDER + 2 )
+	]]>		
+	</update>
+	
+	<!-- 토스트 그리드 정보 생성 -->
+	<update id="modifyToastGridInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TOAST_GRID_INFO_M C
+		USING 
+			DB_ROOT
+		ON ( C.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq} )		 
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.progrm_file_nm = #{progrmFileNmPre} || #{manageSubject} || 'Manage'
+		         , C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq}
+		         , C.EVENT_HNDR_CLASS = #{main_event_hndr_class}
+		         , C.KEY_FIELD_NAME = to_camel_case( #{keyFieldName} )
+		 WHEN NOT MATCHED THEN
+		      INSERT ( 	C.tb_meta_url_toast_grid_info_m_sq, C.progrm_file_nm, C.TB_META_URL_SEARCH_FRM_M_SQ, C.EVENT_HNDR_CLASS, C.KEY_FIELD_NAME)
+		      VALUES ( #{tb_meta_url_toast_grid_info_m_sq} , #{progrmFileNmPre} || #{manageSubject} || 'Manage' , 
+		      #{tb_meta_url_search_frm_m_sq}, #{main_event_hndr_class} , to_camel_case( #{keyFieldName} ) )
+	]]>		
+	</update>
+	
+	<!-- 토스트 그리드 컬럼 정보 생성 -->
+	<update id="modifyToastGridColumnInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TOAST_GRID_COLUMN_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       B.DEF_ORDER
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 to_camel_case(D.COLUMN_NAME) = C.[NAME] 
+		 AND D.TABLE_NAME = #{table_name}
+		 AND C.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+		) 
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.HEADER = D.COLUMN_KOR , C.COLUMN_ORD = D.DEF_ORDER + 2
+		 WHEN NOT MATCHED THEN
+		      INSERT ( tb_meta_url_toast_grid_column_m_sq,  C.HEADER, C.[NAME], C.COLUMN_ORD, TB_META_URL_TOAST_GRID_INFO_M_SQ )
+		      VALUES ( sq_meta_url_toast_grid_column_m.nextVal ,  D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), D.DEF_ORDER + 2, #{tb_meta_url_toast_grid_info_m_sq} )
+	]]>		
+	</update>
+	
+	<!-- 입력폼 그리드 컬럼 정보 생성 -->
+	<update id="modifyDataModifyFrm" parameterType="map">
+	<![CDATA[
+		
+		MERGE INTO TB_META_URL_DATA_MODIFY_FRM_M C
+		USING	DB_ROOT
+		ON (  C.PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'Manage'  )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.[action] = '#;'
+		 WHEN NOT MATCHED THEN
+      INSERT ( C.tb_meta_url_data_modify_frm_m_sq, C.PROGRM_FILE_NM)
+      VALUES ( #{tb_meta_url_data_modify_frm_m_sq}, #{progrmFileNmPre} || #{manageSubject} || 'Manage' )
+	
+	]]>		
+	</update>
+	
+	<!-- 입력폼 그리드 컬럼 정보 생성 -->
+	<update id="modifyDataModifyInput" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_DATA_MODIFY_INPUT_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       B.DEF_ORDER,
+			       B.DEFAULT_VALUE
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 to_camel_case(D.COLUMN_NAME)  = C.INPUT_NAME AND 
+		 D.TABLE_NAME = #{table_name}  AND tb_meta_url_data_modify_frm_m_sq = #{tb_meta_url_data_update_frm_m_sq} )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.TITLE = D.COLUMN_KOR , C.INPUT_ORD = D.DEF_ORDER + 2, C.DEFAULT_VALUE = D.DEFAULT_VALUE
+		 WHEN NOT MATCHED THEN
+		      INSERT ( tb_meta_url_data_modify_input_m_sq, C.TITLE, C.INPUT_NAME, C.tb_meta_url_data_modify_frm_m_sq, C.INPUT_ORD, INPUT_TYPE , REQ_YN, C.DEFAULT_VALUE )
+		      VALUES ( sq_meta_url_data_modify_input_m.nextVal, D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), #{tb_meta_url_data_modify_frm_m_sq} , D.DEF_ORDER + 2, 'text', 'N', D.DEFAULT_VALUE  )
+	]]>		
+	</update>
+	
+	<!-- 입력폼 그리드 컬럼 정보 생성 -->
+	<update id="modifyAjaxUpdateFrm" parameterType="map">
+	<![CDATA[	
+		MERGE INTO TB_META_URL_DATA_MODIFY_FRM_M C
+		USING	DB_ROOT
+		ON (  C.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'UpdateFrm'  )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.[action] = '#;'
+		 WHEN NOT MATCHED THEN
+      INSERT ( C.tb_meta_url_data_modify_frm_m_sq, C.PROGRM_FILE_NM )
+      VALUES ( #{tb_meta_url_data_update_frm_m_sq}, #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'UpdateFrm' )
+	]]>		
+	</update>
+	
+	<!-- 입력폼 그리드 컬럼 정보 생성 -->
+	<update id="modifyAjaxUpdateInput" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_DATA_MODIFY_INPUT_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       B.DEF_ORDER,
+			       B.DEFAULT_VALUE
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 to_camel_case(D.COLUMN_NAME)  = C.INPUT_NAME AND 
+		 D.TABLE_NAME = #{table_name}  AND C.tb_meta_url_data_modify_frm_m_sq = #{tb_meta_url_data_update_frm_m_sq}  )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.TITLE = D.COLUMN_KOR , C.INPUT_ORD = D.DEF_ORDER + 2, C.DEFAULT_VALUE = D.DEFAULT_VALUE
+		 WHEN NOT MATCHED THEN
+		      INSERT ( tb_meta_url_data_modify_input_m_sq, C.TITLE, C.INPUT_NAME, C.tb_meta_url_data_modify_frm_m_sq, C.INPUT_ORD, INPUT_TYPE , REQ_YN, C.DEFAULT_VALUE )
+		      VALUES ( sq_meta_url_data_modify_input_m.nextVal, D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), #{tb_meta_url_data_update_frm_m_sq} , D.DEF_ORDER + 2, 'text', 'N', D.DEFAULT_VALUE )
+	]]>		
+	</update>
+	
+	
+	<!-- 엑셀 다운로드 주요 정보 생성 -->
+	<update id="modifyUriExcelDownload" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_EXCEL_DOWNLOAD_M A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'ExcelDownload'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	FILE_NAME = #{manageSubjectKor} 
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			file_name,
+			progrm_file_nm
+		  )
+	      VALUES 
+	      ( 
+	      	#{manageSubjectKor}  ,
+	      	#{progrmFileNmPre} || #{manageSubject} || 'ExcelDownload'
+	      )		
+	]]>		
+	</update>
+	
+	<!-- 엑셀 다운로드 컬럼 정보 생성 -->
+	<update id="modifyUriExcelDownloadColumn" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_EXCEL_DOWNLOAD_D C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       ( 
+					 	SELECT 
+					 		TB_META_URL_EXCEL_DOWNLOAD_M_SQ 
+					 	FROM 
+					 		TB_META_URL_EXCEL_DOWNLOAD_M 
+					 	WHERE PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'ExcelDownload'
+						LIMIT 1  
+					 ) AS TB_META_URL_EXCEL_DOWNLOAD_M_SQ,
+			       B.DEF_ORDER			       
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 to_camel_case(D.COLUMN_NAME) = C.VAR_NAME AND 
+		 D.TABLE_NAME = #{table_name} 
+		 AND C.TB_META_URL_EXCEL_DOWNLOAD_M_SQ = D.TB_META_URL_EXCEL_DOWNLOAD_M_SQ 
+		)
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.EXCEL_COLUMN_HEADER = D.COLUMN_KOR, C.COLUMN_ORD = DEF_ORDER + 2
+		 WHEN NOT MATCHED THEN
+		      INSERT ( C.EXCEL_COLUMN_HEADER, C.VAR_NAME, C.column_width, C.TB_META_URL_EXCEL_DOWNLOAD_M_SQ, C.COLUMN_ORD )
+		      VALUES ( D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), 4000, D.TB_META_URL_EXCEL_DOWNLOAD_M_SQ, DEF_ORDER + 2 )
+	]]>		
+	</update>
+	
+	<!-- ajaxLst sqlmap 생성 -->
+	<update id="modifyAjaxPagingLstMapper" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SQLMAP_M A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Lst'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET				
+			SQLMAP_ID = #{daoNameSpace} || '.selectPaging'
+			, TOTAL_SQLMAP_ID = #{daoNameSpace} || '.totCnt'
+			, COLLECTION_TYPE = 'P'
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	PROGRM_FILE_NM,
+	      	SQLMAP_ID,
+			TOTAL_SQLMAP_ID,
+			COLLECTION_TYPE
+		  )
+	      VALUES 
+	      ( 
+	     	#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Lst'
+	      	, #{daoNameSpace} || '.selectPaging'
+			, #{daoNameSpace} || '.totCnt'
+			, 'P'
+	      )
+	]]>	
+	</update>
+	
+	<!-- ajaxLst sqlmap 생성 -->
+	<update id="modifyAjaxSimpleLstMapper" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SQLMAP_M A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Lst'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET				
+			SQLMAP_ID = #{daoNameSpace} || '.select'			
+			, COLLECTION_TYPE = 'L'
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	PROGRM_FILE_NM,
+	      	SQLMAP_ID,
+			COLLECTION_TYPE
+		  )
+	      VALUES 
+	      ( 
+	     	#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Lst'
+	      	, #{daoNameSpace} || '.select'			
+			, 'L'
+	      )
+	]]>	
+	</update>
+	
+	<!-- selectAll sqlmap 생성 -->
+	<update id="modifyExcelDownloadMapper" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SQLMAP_M A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'ExcelDownload'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET				
+			SQLMAP_ID = #{daoNameSpace} || '.selectAll'
+			, COLLECTION_TYPE = 'P'
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	PROGRM_FILE_NM,
+	      	SQLMAP_ID,
+			COLLECTION_TYPE
+		  )
+	      VALUES 
+	      ( 
+	     	#{progrmFileNmPre} || #{manageSubject} || 'ExcelDownload'
+	      	, #{daoNameSpace} || '.selectAll'
+			, 'L'
+	      )
+	]]>	
+	</update>
+	
+	<!-- 메뉴 추가 생성 -->
+	<update id="modifyMenuInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNMENUINFO A
+		USING DB_ROOT
+		ON (
+		 	A.MENU_NO = #{menuNo}
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	menu_nm = #{manageSubjectKor} || '관리' ,
+				progrm_file_nm = 	#{progrmFileNmPre} || #{manageSubject} || 'Manage' ,
+				relate_image_path = '/',
+				relate_image_nm = '/',
+				adm_yn = 'Y',
+				menu_ordr = '1',
+				upper_menu_no = #{upperMenuNo}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	MENU_NO,
+			menu_nm ,
+				progrm_file_nm ,
+				relate_image_path,
+				relate_image_nm,
+				adm_yn,
+				menu_ordr,
+				upper_menu_no
+		  )
+	      VALUES 
+	      ( 
+	      	#{menuNo} ,
+	      	#{manageSubjectKor} || '관리' ,
+			#{progrmFileNmPre} || #{manageSubject} || 'Manage' ,
+			'/',
+			'/',
+			'Y',
+			'1',
+			#{upperMenuNo}
+	      )
+	
+		
+	]]>	
+	</update>
+	<!-- 메뉴 권한 생성 -->
+	<update id="modifyMenuAuth" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNMENUCREATDTLS A
+		USING DB_ROOT
+		ON (
+		 	A.MENU_NO = #{menuNo}
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 		    	
+				author_code = 'SUPER_ADMIN'
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	MENU_NO
+	      	, author_code
+	      	, comtnmenucreatdtls_sq
+		  )
+	      VALUES 
+	      ( 
+	      	#{menuNo}
+	      	, 'SUPER_ADMIN'
+	      	, sq_comtnmenucreatdtls.nextval
+	      )	
+		
+	]]>	
+	</update>
+	
+	<!-- 뷰 정보 생성 생성 -->
+	<update id="modifyManageView" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_VIEW_INFO_M A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'Manage'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET				
+			TB_META_URL_VIEW_GROUP_M_SQ = '1'
+			, VIEW_JSP_PATH = #{jspViewPath}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	     	TB_META_URL_VIEW_INFO_M_SQ,
+	      	PROGRM_FILE_NM	, 
+	      	TB_META_URL_VIEW_GROUP_M_SQ, 
+	      	VIEW_JSP_PATH
+		  )
+	      VALUES 
+	      ( 
+	      	SQ_META_URL_VIEW_INFO_M.nextVal,
+	      	#{progrmFileNmPre} || #{manageSubject} || 'Manage'
+			, '1'
+			, #{jspViewPath}
+	      )
+	]]>	
+	</update>
+	
+	<!-- 뷰 정보 생성 생성 -->
+	<update id="modifyUpdateFrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_VIEW_INFO_M A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'UpdateFrm'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET				
+			TB_META_URL_VIEW_GROUP_M_SQ = '6'
+			, VIEW_JSP_PATH = '/WEB-INF/jsp/nexchal/adm/sym/popup/popup.frm.jsp'
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      TB_META_URL_VIEW_INFO_M_SQ,
+	      	PROGRM_FILE_NM	, 
+	      	TB_META_URL_VIEW_GROUP_M_SQ, 
+	      	VIEW_JSP_PATH
+		  )
+	      VALUES 
+	      ( 
+	      	SQ_META_URL_VIEW_INFO_M.nextVal,
+	      	#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'UpdateFrm'
+			, '6'
+			, '/WEB-INF/jsp/nexchal/adm/sym/popup/popup.frm.jsp'
+	      )
+	]]>	
+	</update>
+	
+	<!-- 뷰 정보 생성 생성 -->
+	<update id="updateProgrmFileNmToBtn" parameterType="map">
+	<![CDATA[		
+		UPDATE TB_META_URL_TOAST_GRID_COLUMN_M
+		SET
+			formatter = 'replaceSearchBtn'
+			, click_hndlr_method = 'openProgrmSelectPopupDialog'
+			, COLUMN_WIDTH = 50
+			, header = '검색'
+		WHERE			
+			TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+			AND [name] = 'progrmFileNm'			
+	]]>	
+	</update>
+	
+	<!-- 뷰 정보 생성 생성 -->
+	<update id="updateProgrmFileNmToSearch" parameterType="map">
+	<![CDATA[		
+		UPDATE TB_META_URL_SEARCH_INPUT_M
+		SET			
+			input_name = 'searchUrl'
+			, title = '검색'
+		WHERE
+			tb_meta_url_search_input_m_sq in
+			(
+				select
+					tb_meta_url_search_input_m_sq
+				from
+					TB_META_URL_SEARCH_INPUT_M
+				WHERE
+					TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq} 
+					AND input_name = 'progrmFileNm'			
+			)
+	]]>	
+	</update>
+	
+	<update id="addRowNumberColumn" parameterType="map">
+	<![CDATA[	
+			
+		MERGE INTO TB_META_URL_TOAST_GRID_COLUMN_M A
+		USING DB_ROOT 		
+		ON (
+		 A.[NAME]  = 'rn' 
+		 AND A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+		WHEN NOT MATCHED THEN		
+		INSERT  
+		(		
+			tb_meta_url_toast_grid_column_m_sq ,
+			HEADER,
+			[NAME],
+			FORMATTER,
+			REQUIRED,
+			EDITOR_TYPE,
+			[DATA_TYPE],
+			KEY_FIELD_YN,
+			COLUMN_ORD,
+			HIDDEN,
+			ELLIPSIS,
+			CLASSNAME,
+			ALIGN,
+			CLICK_HNDLR_METHOD,
+			COLUMN_WIDTH,
+			TB_META_URL_TOAST_GRID_INFO_M_SQ
+		)
+		VALUES
+		(
+			sq_meta_url_toast_grid_column_m.nextVal ,
+			'No.',
+			'rn',
+			NULL,
+			'false',
+			NULL,
+			'string',
+			'false',
+			1,
+			'false',
+			NULL,
+			NULL,
+			'center',
+			NULL,
+			80,
+			#{tb_meta_url_toast_grid_info_m_sq}
+		);
+		
+	]]>	
+	</update>
+	
+	
+	
+	
+	
+	<!-- PK 인덱스를 활용하여 키값 지정하기 -->
+	
+	
+	<!-- 입력폼 그리드 컬럼 정보 생성 -->
+	<update id="modifyToastGridColumnInfoKeyField" parameterType="map">
+	<![CDATA[		
+	
+		UPDATE TB_META_URL_TOAST_GRID_COLUMN_M		
+		SET
+			key_field_yn = 'true'
+			, formatter = 'replaceHyperLink'
+			, click_hndlr_method = 'openUpdateFrmPopupDialog'
+		WHERE 
+			TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+			AND
+			[NAME] = to_camel_case(#{keyFieldName})	
+	
+	]]>		
+	</update>
+	
+	<update id="modifyTblCUDKeyField" parameterType="map">
+	<![CDATA[		
+	
+		UPDATE tb_meta_url_tbl_cud_d 		
+		SET
+			key_field_yn ='Y'
+		WHERE 
+			tb_meta_url_tbl_cud_m_sq in
+				(
+					SELECT tb_meta_url_tbl_cud_m_sq
+					FROM TB_META_URL_TBL_CUD_M
+					WHERE progrm_file_nm in (
+					#{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Update'
+					, #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'Delete' )
+				)
+			AND
+			COLUMN_NAME = to_camel_case(#{keyFieldName})
+	]]>		
+	</update>
+	
+	<update id="modifyDtlSqlMap" parameterType="map">
+	<![CDATA[		
+	
+		MERGE INTO TB_META_URL_SQLMAP_M A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Ajax' || #{manageSubject} || 'UpdateFrm'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET				
+			SQLMAP_ID = #{daoNameSpace} || '.selectDetail'
+			, MODEL_MAP_KEY = 'dtlData'			
+			, COLLECTION_TYPE = 'D'
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	PROGRM_FILE_NM,
+	      	SQLMAP_ID,
+			MODEL_MAP_KEY,
+			COLLECTION_TYPE
+		  )
+	      VALUES 
+	      ( 
+	     	 #{progrmFileNmPre}|| 'Ajax' || #{manageSubject} || 'UpdateFrm'
+	      	, #{daoNameSpace} || '.selectDetail'
+			, 'dtlData'
+			, 'D'
+	      )
+	]]>		
+	</update>
+	
+</mapper>

@@ -1,0 +1,7 @@
+<svg width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="t1 d1" xmlns="http://www.w3.org/2000/svg">
+  <title id="t1">HTTP 1xx Informational</title>
+  <desc id="d1">파란색 동그라미 안의 정보 아이콘</desc>
+  <circle cx="50" cy="50" r="42" fill="#E6F0FF" stroke="#367BF0" stroke-width="4"/>
+  <line x1="50" y1="42" x2="50" y2="68" stroke="#367BF0" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="50" cy="32" r="4" fill="#367BF0"/>
+</svg>

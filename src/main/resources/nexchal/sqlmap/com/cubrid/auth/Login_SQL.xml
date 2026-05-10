@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="loginDAO">
+
+	<!-- 로그인 처리를 위한 resultMap -->
+	<resultMap id="login" type="egovframework.com.cmm.LoginVO">
+		<result property="id" column="id" />
+		<result property="name" column="name" />
+		<result property="ihidNum" column="ihidNum" />
+		<result property="email" column="email" />
+		<result property="password" column="password" />
+		<result property="userSe" column="userSe" />
+		<result property="orgnztId" column="orgnztId" />
+		<result property="uniqId" column="uniqId" />
+		<result property="nickname" column="nickname" />
+		<result property="userSttusCode" column="USER_STTUS_CODE" />
+		
+	</resultMap>
+
+	<!-- 일반 로그인 -->
+	<select id="actionLogin" resultMap="login">			
+		<![CDATA[ 
+			SELECT user_id AS id
+			     , user_nm AS name
+			     , password AS password
+			     , ihidnum AS ihidNum
+			     , email_adres AS email
+			     , 'USR' AS userSe
+			     , orgnzt_id AS orgnztId
+			     , esntl_id AS uniqId
+			     , nickname
+			     , USER_STTUS_CODE
+			  FROM TB_COM_USER
+			 WHERE user_id = #{id}
+			   AND [password] = #{password}
+		]]>
+	</select>
+
+	<!-- 인증서 로그인 -->
+	<select id="actionCrtfctLogin" resultMap="login">
+	<![CDATA[	
+		SELECT user_id AS id
+		     , user_nm AS name
+		     , password AS password
+		     , ihidnum AS ihidNum
+		     , email_adres AS email
+		     , 'USR' AS userSe
+		     , orgnzt_id AS orgnztId
+		     , esntl_id AS uniqId
+			     , nickname
+			     , USER_STTUS_CODE
+		  FROM TB_COM_USER
+		 WHERE sub_dn = #{dn}
+	]]>
+	</select>
+
+	<!-- 아이디 찾기 -->
+	<select id="searchId" resultType="string">	
+	<![CDATA[
+		SELECT 
+			USER_ID	
+		FROM
+			TB_COM_USER
+		WHERE 
+			user_nm = #{name}
+			AND email_adres = #{email}
+			AND user_sttus_code = 'P'
+	]]>
+	</select>
+
+	<!-- 비밀번호 찾기 -->
+	<select id="searchPassword" resultType="string">
+	<![CDATA[
+		SELECT password AS password
+			  FROM TB_COM_USER
+			 WHERE user_id = #{id}
+			   AND mber_nm = #{name}
+			   AND mber_email_adres = #{email}
+			   AND password_hint = #{passwordHint}
+			   AND password_cnsr = #{passwordCnsr}
+			   AND mber_sttus = 'P'
+	]]>
+	</select>
+
+	<!-- 변경된 비밀번호를 저장 -->
+	<update id="updatePassword">
+	<![CDATA[			
+		UPDATE TB_COM_USER
+			SET password = #{password}
+		WHERE user_id = #{id}
+	]]>
+	</update>
+</mapper>

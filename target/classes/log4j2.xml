@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+	<Properties>
+		<Property name="directory">./logs</Property>
+		<Property name="pattern">%d %5p [%c] %m%n</Property>
+		<Property name="fileSize">10MB</Property>
+	</Properties>
+    <Appenders>
+        <Console name="console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${pattern}" />
+        </Console>
+        <RollingFile name="globalErrLog" fileName="${directory}/err/global/err.log"
+        	filePattern="${directory}/err/global/err_%d{yyyyMMdd}_%i.log">
+        	<PatternLayout pattern="${pattern}"/>
+        	<Policies>
+        		<SizeBasedTriggeringPolicy size="${fileSize}" />
+				<TimeBasedTriggeringPolicy />
+			</Policies>
+        </RollingFile>
+        
+        <RollingFile name="globalDebugLog" fileName="${directory}/debug/global/debug.log"
+        	filePattern="${directory}/debug/global/debug_%d{yyyyMMdd}_%i.log">
+        	<PatternLayout pattern="${pattern}"/>
+        	<Policies>
+        		<SizeBasedTriggeringPolicy size="${fileSize}" />
+				<TimeBasedTriggeringPolicy />
+			</Policies>
+        </RollingFile>
+        
+        <RollingFile name="nexchalComDebugLog" fileName="${directory}/debug/com/nexchal/debug.log"
+        	filePattern="${directory}/debug/nexchal/com/debug_%d{yyyyMMdd}_%i.log">
+        	<PatternLayout pattern="${pattern}"/>
+        	<Policies>
+        		<SizeBasedTriggeringPolicy size="${fileSize}" />
+				<TimeBasedTriggeringPolicy />
+			</Policies>
+        </RollingFile>         
+        
+    </Appenders>
+    <Loggers>
+        <Logger name="java.sql" level="DEBUG" additivity="false">
+            <AppenderRef ref="console" />
+            <AppenderRef ref="globalDebugLog" />
+        </Logger>
+        <Logger name="org.springframework" level="DEBUG" additivity="false">
+            <AppenderRef ref="console" />
+            <AppenderRef ref="globalDebugLog" />
+        </Logger>        
+        <Logger name="org.egovframe" level="DEBUG" additivity="false">
+            <AppenderRef ref="console" />
+            <AppenderRef ref="globalDebugLog" />
+        </Logger>
+        <Logger name="egovframework" level="DEBUG" additivity="false">
+            <AppenderRef ref="console" />
+            <AppenderRef ref="globalDebugLog" />
+        </Logger>
+          <!-- log SQL with timing information, post execution -->
+        <Logger name="jdbc.sqltiming" level="INFO" additivity="false">
+            <AppenderRef ref="console" />
+        </Logger>
+        <Logger name="moe" level="DEBUG" additivity="false">
+            <AppenderRef ref="console" />
+            <AppenderRef ref="globalDebugLog" />
+        </Logger>
+        
+        <Logger name="nexchal" level="DEBUG" additivity="false">
+            <AppenderRef ref="console" />
+            <AppenderRef ref="globalDebugLog" />
+        </Logger>
+        <Logger name="jdbc.audit" level="ERROR" additivity="false">
+            <AppenderRef ref="console" />
+        </Logger>
+        <Logger name="jdbc.resultsettable" level="DEBUG" additivity="false">
+            <AppenderRef ref="console" />
+        </Logger>
+        <Logger name="jdbc.resultset" level="ERROR" additivity="false">
+            <AppenderRef ref="console" />
+        </Logger>
+        
+        <Logger name="jdbc.sqlonly" level="OFF" additivity="false">
+            <AppenderRef ref="console" />
+        </Logger>
+        
+        <Logger name="com.navercorp.lucy.security.xss" level="INFO" additivity="false">
+            <AppenderRef ref="console" />
+        </Logger>
+<!--         <Root level="ERROR"> -->
+<!--             <AppenderRef ref="errorLog" /> -->
+<!--         </Root> -->
+        <Root level="ERROR">
+            <AppenderRef ref="globalErrLog" />
+            <AppenderRef ref="console" />
+        </Root>
+    </Loggers>
+</Configuration>

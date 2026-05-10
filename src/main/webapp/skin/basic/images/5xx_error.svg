@@ -1,0 +1,49 @@
+<svg width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="t d" xmlns="http://www.w3.org/2000/svg">
+  <title id="t">HTTP 5xx Server Error (Broken Gear)</title>
+  <desc id="d">보라색 톱니바퀴가 금이 간 모습</desc>
+  <circle cx="50" cy="50" r="42" fill="#F4EDFF" stroke="#7C3AED" stroke-width="4"/>
+  <!-- Gear teeth -->
+  <g transform="translate(50 50)" stroke="#7C3AED" stroke-width="4">
+    <g fill="none">
+      <circle r="18" />
+      <g transform="rotate(0)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(30)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(60)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(90)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(120)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(150)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(180)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(210)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(240)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(270)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(300)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+      <g transform="rotate(330)">
+        <rect x="-3" y="-32" width="6" height="10" rx="2" fill="#7C3AED"/>
+      </g>
+    </g>
+    <!-- crack -->
+    <path d="M-6,-10 L2,-2 -3,8 5,16" fill="none" stroke="#7C3AED" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

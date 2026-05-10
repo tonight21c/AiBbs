@@ -1,0 +1,109 @@
+@charset "UTF-8";
+/***********default style start**********/
+
+span.highlight{
+	color:#2e63c5 !important; font-weight:bold;
+}
+
+#container div.container-wrap{ margin:auto; width:90%; }
+
+#sec01{margin-bottom:20px;}
+#sec01 div.wrap{margin:auto; width:100%; max-width:1000px}
+#sec01 div.wrap div.search {width:100%;}
+#sec01 div.wrap div.search div.input {float:left; width:90%}
+#sec01 div.wrap div.search div.input input {display:block; width:100%; border:1px solid #e5e5e5; outline:0; padding:6px 15px; 
+font-size:12pt; height:50px; border-radius:5px;}
+#sec01 div.wrap div.search div.button {float:right; width:9%;}
+#sec01 div.wrap div.search div.button button {display:block; width:100%; font-size:12pt; font-weight:bold; height:50px; border-radius:5px; border:1px solid #e5e5e5;}
+#sec01 div.wrap div.search div.clear {clear:both;}
+
+#sec02 { margin-bottom:20px;  }
+#sec02 div.wrap { margin:auto; width:100%; max-width:1000px }
+#sec02 div.wrap p { font-size:12pt; text-align:center }
+#sec02 div.wrap p span { font-size:12pt; color:#0b41fd; font-weight:bold; }
+
+
+#sec03 { border-top:1px solid #e0e0e0;  }
+#sec03 div.wrap{margin:auto; width:100%;}
+#sec03 div.wrap div.result {width:100%; }
+#sec03 div.wrap div.result div.category {float:left; width:calc(300px - 1px); min-height:600px;}
+#sec03 div.wrap div.result div.category ul { margin-top:30px;}
+#sec03 div.wrap div.result div.category ul li { border-bottom:1px solid #e0e0e0;  padding:15px 10px; padding-left:30px;background-image:url('/images/2025Renew/arrow_b.svg'); 
+background-repeat: no-repeat; background-position-x:calc(100% - 20px); background-position-y:center; }
+#sec03 div.wrap div.result div.category ul li.on { background-image:url('/images/2025Renew/arrow_b_on.svg');}
+#sec03 div.wrap div.result div.category ul li a { font-weight:bold; font-size:13pt; line-height:160%; width:100%; display:block;}
+#sec03 div.wrap div.result div.category ul li.on a { color:#2e63c5;}
+#sec03 div.wrap div.result div.category div.clear { clear:both;}
+#sec03 div.wrap div.result div.list {float:right; width:calc(100% - 300px); border-left:1px solid #e0e0e0; min-height:800px;}
+#sec03 div.wrap div.result div.list div.list-wrap{ margin:30px; }
+#sec03 div.wrap div.result div.list div.result-section {padding-bottom:30px; border-bottom:1px solid #e0e0e0;  margin-bottom:30px; }
+#sec03 div.wrap div.result div.list div.result-section .item-title > a {  }
+#sec03 div.wrap div.result div.list div.result-section p {  }
+#sec03 div.wrap div.result div.list div.result-section div.category-cnt{ margin-bottom:15px;}
+#sec03 div.wrap div.result div.list div.result-section div.category-cnt p{ font-size:11pt;}
+#sec03 div.wrap div.result div.list div.result-section div.category-cnt span{ font-size:14pt; font-weight:bold;}
+#sec03 div.wrap div.result div.list div.result-section div.category-cnt span:after{ content: " ";display:inline; margin-left:20px;}
+#sec03 div.wrap div.result div.list div.list-wrap .result-section:last-child{border-bottom:0}
+#sec03 div.wrap div.result div.list div.result-section .result-item:last-child{ margin:0; }
+
+#sec03 div.wrap div.result div.list div.result-section div.result-item span.search-keyword{ font-weight:bold; color:#2e31c5;}
+
+#sec03 div.wrap div.result div.list div.result-section div.result-item { margin-bottom:25px;}
+#sec03 div.wrap div.result div.list div.result-section div.result-item p{ font-size:11pt;}
+#sec03 div.wrap div.result div.list div.result-section div.result-item p a{ font-size:13pt; color:#7495cd }
+#sec03 div.wrap div.result div.list div.result-section div.result-item p a:after{ content: " ";display:inline; margin-left:20px;} 
+#sec03 div.wrap div.result div.list div.result-section div.result-item p.item-title{ margin-bottom:10px; }
+#sec03 div.wrap div.result div.list div.result-section div.result-item p.item-content{ text-align:justify;  -webkit-line-clamp:4 ;       /* 보여줄 최대 줄 수 */
+	 display: -webkit-box;        /* Flexbox 비슷한 WebKit 전용 레이아웃 */
+  -webkit-box-orient: vertical;/* 세로 방향으로 정렬 */
+
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;  
+  word-break: break-word;  
+  line-height: 1.6em;          /* 줄 높이 */
+  max-height: calc(1.6em * 4);
+  }
+#sec03 div.wrap div.result div.list div.result-section div.category-more { text-align:right; }
+#sec03 div.wrap div.result div.list div.result-section div.category-more button{ width:86px; padding:5px 10px; font-size:12pt;
+ line-height:22px; text-align:left;
+font-weight:bold;
+background-image:url('../images/more.svg'); cursor:pointer;
+background-repeat: no-repeat; background-position-x:calc(100% - 5px); background-position-y:center; border-radius:0.2em;  
+ }
+
+
+
+#sec03 div.wrap div.result div.clear {clear:both;}
+
+
+/***********default style end**********/
+@media screen and (max-width: 1200px){
+	#sec03 div.wrap div.result div.category {width:calc(260px - 1px);}
+	#sec03 div.wrap div.result div.list {width:calc(100% - 260px); }
+}
+
+@media screen and (max-width: 1024px){	
+	#sec02{margin-top:70px;}
+	#container div.container-wrap{ width:calc(100% - 5em); }
+}
+
+@media screen and (max-width: 900px){
+	#sec03 div.wrap div.result div.category {float:none; width:100%;  min-height:0px;}
+	
+	#sec03 div.wrap div.result div.category ul { margin-top:30px; padding-bottom:10px;}
+	#sec03 div.wrap div.result div.category ul li { border-bottom:0; float:left ;background:none; padding:0; padding-right:20px; }
+	#sec03 div.wrap div.result div.category ul li.on { background:none;;}
+	#sec03 div.wrap div.result div.category ul:after { content:" "; clear:both; display:block;}
+	
+	
+	#sec03 div.wrap div.result div.list {float:none; width:100%; border-left:0}
+	#sec03 div.wrap div.result div.list div.list-wrap{margin:20px 0;}
+}
+
+@media screen and (max-width: 760px){	
+	#sec01 div.wrap div.search div.input {float:left; width:80%}
+	#sec01 div.wrap div.search div.button {float:right; width:19%;}
+}
+
+

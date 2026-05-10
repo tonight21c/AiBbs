@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sqlmap">
+
+	<resultMap id="resultMapObj" type="nexchal.com.mvc.meta.vo.SqlMapVO">		
+		<result column="TB_META_URL_SQLMAP_M_SQ" property="tbMetaUrlSqlmapMSq" />
+		<result column="PROGRM_FILE_NM" property="progrmFileNm" />
+		<result column="URL" property="url" />
+		<result column="SQLMAP_ID" property="sqlmapId" />
+		<result column="TOTAL_SQLMAP_ID" property="totalSqlmapId" />
+		<result column="MODEL_MAP_KEY" property="modelMapKey" />
+		<result column="COLLECTION_TYPE" property="collectionType" />
+		<result column="PAGINATION_UI_OBJ_NAME" property="paginationUiObjName" />
+		<result column="CRUD" property="crud" />
+	</resultMap>
+
+	
+
+	<sql id="conditionSql">	
+		<if test="url != null and url != '' ">
+			<![CDATA[ 
+			and URL = #{url}
+			]]>
+		</if>		
+		
+		<if test="collectionType != null and collectionType != '' ">
+			<![CDATA[
+			and COLLECTION_TYPE = #{collectionType}
+			 ]]>
+		</if>
+		
+		<if test="crud != null and crud != '' ">
+			<![CDATA[
+			and CRUD = #{crud}
+			 ]]>
+		</if>
+		
+		<if test="sqlmapId != null and sqlmapId != '' ">
+			<![CDATA[ 
+			and SQLMAP_ID like '%' || #{sqlmapId} || '%'
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlSqlmapMSq != null and tbMetaUrlSqlmapMSq != '' ">
+			<![CDATA[ 
+			and TB_META_URL_SQLMAP_M_SQ = #{tbMetaUrlSqlmapMSq}
+			]]>
+		</if>
+		
+	</sql>
+	
+	<sql id="searchConditionSql">	
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			and URL LIKE '%'|| #{searchUrl} || '%'
+			]]>
+		</if>		
+		
+		<include refid="conditionSql"></include>
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT 
+			TB_META_URL_SQLMAP_M_SQ,			
+			SQLMAP_ID,
+			TOTAL_SQLMAP_ID,
+			MODEL_MAP_KEY,
+			COLLECTION_TYPE,			
+			PAGINATION_UI_OBJ_NAME,
+			CRUD,
+			A.PROGRM_FILE_NM,
+			URL,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SQLMAP_M_SQ asc) as RN
+		FROM
+			TB_META_URL_SQLMAP_M A
+			, COMTNPROGRMLIST B
+		WHERE
+			A.PROGRM_FILE_NM = B.PROGRM_FILE_NM ]]>		
+	<![CDATA[
+	]]>
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_META_URL_SQLMAP_M_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>			
+		<include refid="searchConditionSql"/>	
+	
+	</select>
+
+
+
+</mapper>

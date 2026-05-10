@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="menuManageDAO">
+
+
+	<sql id="conditionSql">			
+	</sql>
+
+
+	<sql id="selectSql">
+		<![CDATA[
+		SELECT
+			*
+		FROM
+		(	
+			SELECT
+				MENU_NO as id
+				, MENU_NO as menuNo
+				, MENU_ORDR as menuOrdr
+				, UPPER_MENU_NO as upperMenuNo				
+				, MENU_NM as menuNm
+				, MENU_DC as menuDc
+				, MENU_NM AS text
+				, UPPER_MENU_NO as upperMenuId
+				, UPPER_MENU_NO as upperId
+				, MENU_ORDR as rowOrdr
+				, DECODE(connect_by_isleaf, 0, '0', 1, '1' ) AS isLeaf
+				, false as isCreated
+				, ADM_YN as admYn
+				, MAIN_MENU_YN as mainMenuYn
+				, url
+				, AUTHOR_CODE as authorCode
+				, nvl2(AUTHOR_CODE, 'true', 'false') as isChecked 
+				, COMTNMENUCREATDTLS_SQ as comtnmenucreatdtlsSq
+				, PROGRM_FILE_NM as progrmFileNm
+			FROM				
+				(
+					SELECT 
+						A.*
+						, B.URL
+						, C.AUTHOR_CODE
+						, COMTNMENUCREATDTLS_SQ
+					FROM	COMTNMENUINFO A
+					INNER JOIN COMTNPROGRMLIST B ON A.PROGRM_FILE_NM = B.PROGRM_FILE_NM
+					LEFT JOIN (
+						SELECT
+							MENU_NO
+							, AUTHOR_CODE
+							, COMTNMENUCREATDTLS_SQ
+						FROM
+							COMTNMENUCREATDTLS
+						WHERE AUTHOR_CODE = #{authorCode} AND DEL_YN <> 'Y'
+					) C ON A.MENU_NO = C.MENU_NO
+					WHERE A.MENU_NO > 0					 
+				)		
+			WHERE MENU_NO <> 0	
+			START WITH
+				UPPER_MENU_NO = 0
+			CONNECT BY NOCYCLE
+				PRIOR MENU_NO = UPPER_MENU_NO
+			ORDER SIBLINGS BY
+				MENU_ORDR
+		 )
+		 WHERE 1=1
+		 ]]>
+
+	</sql>
+	
+	<select id="select" resultType="nexchal.com.menu.MenuMap">
+		<include refid="selectSql"></include>		
+	</select>
+	
+	<update id="addMenuCreat" parameterType="java.util.Map">
+		<if test="menuNoLst != null">	
+			<foreach item="menuNoLst" collection="menuNoLst" open=" " separator="" close="">
+		        <![CDATA[
+					MERGE INTO COMTNMENUCREATDTLS A			
+					USING DB_ROOT
+					ON (
+				 		A.MENU_NO = #{menuNoLst.menuNo} and A.AUTHOR_CODE = #{authorCode}
+					)
+				WHEN MATCHED THEN
+				UPDATE 
+					SET 
+				    	DEL_YN = 'N'
+				 WHEN NOT MATCHED THEN
+			      INSERT 
+			      (
+			      	MENU_NO
+			      	, AUTHOR_CODE
+			      	, COMTNMENUCREATDTLS_SQ
+			      )
+			      VALUES
+			      (
+			      	#{menuNoLst.menuNo}
+			      	, #{authorCode}
+			      	, sq_comtnmenucreatdtls.nextVal
+			      );
+				]]>
+		  	</foreach>
+		 </if>	
+	
+		
+	</update>
+	
+	<update id="deleteMenuCreat" >
+		<![CDATA[	
+		UPDATE COMTNMENUCREATDTLS
+			SET 
+		    	DEL_YN = 'Y'
+		 WHERE
+		 	AUTHOR_CODE = #{authorCode}
+		]]>		
+		<if test="menuNoLst != null">	
+			<foreach item="menuNoLst" collection="menuNoLst" open=" AND MENU_NO NOT in (" separator="," close=")">
+		        <![CDATA[  #{menuNoLst.menuNo} ]]>
+		  	</foreach>
+		 </if>		
+	</update>
+	
+	
+
+</mapper>

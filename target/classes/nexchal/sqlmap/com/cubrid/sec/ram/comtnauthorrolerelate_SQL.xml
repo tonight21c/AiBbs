@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="authorRolRelate">	
+
+	
+	<sql id="conditionSql">
+		<if test="authorCode != null and authorCode != '' ">
+			<![CDATA[ 
+			AND A.AUTHOR_CODE = #{authorCode}
+			]]>
+		</if>
+		
+		<if test="roleCode != null and roleCode != '' ">
+			<![CDATA[ 
+			AND (
+				A.ROLE_CODE LIKE '%' || #{roleCode} || '%'
+				OR C.ROLE_NM LIKE '%' || #{roleCode} || '%'
+			)
+			]]>
+		</if>
+				
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.AUTHOR_CODE,
+			B.AUTHOR_NM,
+			A.ROLE_CODE,
+			C.ROLE_NM,
+			C.ROLE_PTTRN,
+			A.CREAT_DT,
+			A.COMTNAUTHORROLERELATE_SQ,
+			ROW_NUMBER() OVER(ORDER BY A.COMTNAUTHORROLERELATE_SQ asc) RN
+		FROM
+			COMTNAUTHORROLERELATE A
+			, COMTNAUTHORINFO B
+			, COMTNROLEINFO C
+		WHERE
+			A.AUTHOR_CODE = B.AUTHOR_CODE
+			AND A.ROLE_CODE = C.ROLE_CODE
+			
+        ]]>
+		<include refid="conditionSql"/>
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+		ORDER BY
+			ORDER_NO DESC
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT				
+				TB.* ,
+				ROW_NUMBER() OVER(ORDER BY COMTNAUTHORROLERELATE_SQ desc) pagingRn
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+		<include refid="selectSql"></include>
+	</select>
+	
+	
+	
+</mapper>
+

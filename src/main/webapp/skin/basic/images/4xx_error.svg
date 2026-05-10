@@ -1,0 +1,7 @@
+<svg width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="t4 d4" xmlns="http://www.w3.org/2000/svg">
+  <title id="t4">HTTP 4xx Client Error</title>
+  <desc id="d4">빨간색 경고 삼각형 아이콘</desc>
+  <polygon points="50,14 88,78 12,78" fill="#FDECEC" stroke="#E11D48" stroke-width="4" />
+  <line x1="50" y1="38" x2="50" y2="58" stroke="#E11D48" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="50" cy="68" r="4" fill="#E11D48"/>
+</svg>

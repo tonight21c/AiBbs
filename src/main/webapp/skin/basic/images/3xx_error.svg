@@ -1,0 +1,7 @@
+<svg width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="t3 d3" xmlns="http://www.w3.org/2000/svg">
+  <title id="t3">HTTP 3xx Redirection</title>
+  <desc id="d3">주황색 원과 오른쪽을 가리키는 화살표</desc>
+  <circle cx="50" cy="50" r="42" fill="#FFF3E6" stroke="#F59E0B" stroke-width="4"/>
+  <path d="M28 50 H62" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+  <path d="M58 38 L72 50 L58 62" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

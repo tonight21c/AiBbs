@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+	<!-- 환경설정 기본정보를 nexchal.properties 에서 참조하도록 propertyConfigurer 설정 -->
+	<bean id="propertyConfigurer" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+		<property name="locations">
+			<list>
+				<value>classpath:/com/properties/globals.properties</value>
+				<value>classpath:/nexchal/properties/nexchal.properties</value>
+			</list>
+		</property>
+	</bean>
+	
+	<!-- nexchal.properties 에 biz DbSource 정보 -->
+	<bean id="AiBbsDataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+		<property name="driverClassName" value="${MainDbmsInfo.DriverClassName}" />
+		<property name="url" value="${MainDbmsInfo.Url}" />
+		<property name="username" value="${MainDbmsInfo.UserName}" />
+		<property name="password" value="${MainDbmsInfo.Password}" />
+		<property name="maxIdle" value="40" />
+		<property name="minIdle" value="8" />
+		<property name="maxWaitMillis" value="10000" />		
+		<property name="testOnReturn" value="true" />
+		<property name="poolPreparedStatements" value="true" />
+		<property name="logExpiredConnections" value="true" />
+		
+	</bean>
+
+
+	<!-- datasource 설정(propertyConfigurer 활용) -->
+	<!-- <alias name="dataSource-${Globals.DbType}" alias="dataSource" /> -->
+	<!-- <alias name="dataSource-${Globals.DbType}" alias="egov.dataSource" 
+		/> -->
+
+	<!-- mysql -->
+	<!-- <bean id="dataSource-mysql" class="org.apache.commons.dbcp2.BasicDataSource" 
+		destroy-method="close"> -->
+	<!-- <property name="driverClassName" value="${Globals.DriverClassName}"/> -->
+	<!-- <property name="url" value="${Globals.Url}" /> -->
+	<!-- <property name="username" value="${Globals.UserName}"/> -->
+	<!-- <property name="password" value="${Globals.Password}"/> -->
+	<!-- </bean> -->
+
+	<!-- Oracle -->
+	<!-- <bean id="dataSource-oracle" class="org.apache.commons.dbcp2.BasicDataSource" 
+		destroy-method="close"> -->
+	<!-- <property name="driverClassName" value="${Globals.DriverClassName}"/> -->
+	<!-- <property name="url" value="${Globals.Url}" /> -->
+	<!-- <property name="username" value="${Globals.UserName}"/> -->
+	<!-- <property name="password" value="${Globals.Password}"/> -->
+	<!-- </bean> -->
+
+	<!-- Altibase -->
+	<!-- <bean id="dataSource-altibase" class="org.apache.commons.dbcp2.BasicDataSource" 
+		destroy-method="close"> -->
+	<!-- <property name="driverClassName" value="${Globals.DriverClassName}"/> -->
+	<!-- <property name="url" value="${Globals.Url}" /> -->
+	<!-- <property name="username" value="${Globals.UserName}"/> -->
+	<!-- <property name="password" value="${Globals.Password}"/> -->
+	<!-- </bean> -->
+
+	<!-- Tibero -->
+	<!-- <bean id="dataSource-tibero" class="org.apache.commons.dbcp2.BasicDataSource" 
+		destroy-method="close"> -->
+	<!-- <property name="driverClassName" value="${Globals.DriverClassName}"/> -->
+	<!-- <property name="url" value="${Globals.Url}" /> -->
+	<!-- <property name="username" value="${Globals.UserName}"/> -->
+	<!-- <property name="password" value="${Globals.Password}"/> -->
+	<!-- </bean> -->
+
+</beans>

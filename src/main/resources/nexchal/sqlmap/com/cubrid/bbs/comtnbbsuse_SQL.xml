@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bbsUse">
+
+	<resultMap id="resultMapObj" type="nexchal.com.bbs.vo.BbsUseVO">
+		<result property="bbsId" column="ID" />
+		<result property="bbsNm" column="NM" />		
+		<result property="useAt" column="USE_AT" />
+		
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />		
+		<result property="rn" column="RN" />	
+		
+		<result property="trgetId" column="TRGET_ID" />
+		<result property="registSeCode" column="REGIST_SE_CODE" />	
+		
+	</resultMap>
+
+	<sql id="conditionSql">
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="bbsNm != null and bbsNm != ''">
+			<![CDATA[
+			AND B.BBS_NM LIKE '%' || #{bbsNm} || '%'
+			]]>
+		</if>
+		
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID LIKE '%' || #{bbsId} || '%'
+			]]>
+		</if>
+				
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.BBS_ID,
+			A.TRGET_ID,
+			A.USE_AT,
+			A.REGIST_SE_CODE,
+			A.FRST_REGIST_PNTTM,
+			A.FRST_REGISTER_ID,
+			A.LAST_UPDT_PNTTM,
+			A.LAST_UPDUSR_ID,
+			B.BBS_NM,
+			ROW_NUMBER() OVER(ORDER BY A.BBS_ID asc) RN
+		FROM
+			comtnbbsuse A,
+			COMTNBBSMASTER B
+		WHERE
+			A.BBS_ID = B.BBS_ID ]]>		
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />
+		<![CDATA[
+		ORDER BY
+			BBS_ID ASC
+	]]>
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY BBS_ID asc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<![CDATA[ AND A.BBS_ID = #{bbsId} ]]>
+	</select>
+	
+	
+</mapper>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="excelDownloadDetail">
+
+	<resultMap id="resultMapObj" type="nexchal.com.excel.vo.ExcelDownloadDetail">
+		<result property="tbMetaUrlExcelDownloadMSq" column="TB_META_URL_EXCEL_DOWNLOAD_M_SQ" />
+		<result property="tbMetaUrlExcelDownloadDSq" column="TB_META_URL_EXCEL_DOWNLOAD_D_SQ" />
+		<result property="varName" column="VAR_NAME" />
+		<result property="excelColumnHeader" column="EXCEL_COLUMN_HEADER" />
+		<result property="columnOrd" column="COLUMN_ORD" />
+		<result property="delYn" column="DEL_YN" />
+		<result property="columnWidth" column="COLUMN_WIDTH" />
+		<result property="dataFormat" column="DATA_FORMAT" />		
+		<result property="rn" column="RN" />	
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND C.URL LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="fileName != null and fileName != ''">
+			<![CDATA[
+			AND B.FILE_NAME LIKE '%' || #{fileName} || '%'
+			]]>
+		</if>
+		<if test="varName != null and varName != ''">
+			<![CDATA[
+			AND VAR_NAME LIKE '%' || #{varName} || '%'
+			]]>
+		</if>
+		
+		<if test="excelColumnHeader != null and excelColumnHeader != ''">
+			<![CDATA[
+			AND EXCEL_COLUMN_HEADER LIKE '%' || #{excelColumnHeader} || '%'
+			]]>
+		</if>
+		
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_META_URL_EXCEL_DOWNLOAD_D_SQ,
+			VAR_NAME,
+			EXCEL_COLUMN_HEADER,
+			COLUMN_ORD,			
+			A.DEL_YN,
+			COLUMN_WIDTH,
+			DATA_FORMAT,
+			A.TB_META_URL_EXCEL_DOWNLOAD_M_SQ,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_EXCEL_DOWNLOAD_D_SQ asc) as RN,
+			B.FILE_NAME,
+			C.URL
+		FROM
+			TB_META_URL_EXCEL_DOWNLOAD_D A
+			, TB_META_URL_EXCEL_DOWNLOAD_M B
+			, COMTNPROGRMLIST C
+		WHERE
+			A.TB_META_URL_EXCEL_DOWNLOAD_M_SQ = B.TB_META_URL_EXCEL_DOWNLOAD_M_SQ 
+			AND B.progrm_file_nm = C.progrm_file_nm AND A.DEL_YN <> 'Y' ]]>		
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />
+		<![CDATA[
+		ORDER BY
+			COLUMN_ORD ASC
+	]]>
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_EXCEL_DOWNLOAD_D_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	
+	
+</mapper>

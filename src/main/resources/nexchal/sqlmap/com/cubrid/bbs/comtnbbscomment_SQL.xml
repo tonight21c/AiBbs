@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bbsComment">
+
+	<resultMap id="resultMapObj" type="nexchal.com.bbs.vo.BbsCommentReaction">
+		<result property="nttId" column="NTT_ID" />
+		<result property="bbsId" column="BBS_ID" />
+		<result property="nttNo" column="NTT_NO" />
+		<result property="answerNo" column="ANSWER_NO" />
+		<result property="wrterId" column="WRTER_ID" />
+		<result property="wrterNm" column="WRTER_NM" />
+		<result property="answer" column="ANSWER" />	
+		<result property="useAt" column="USE_AT" />		
+		<result property="password" column="PASSWORD" />		
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="answerCnt" column="ANSWER_CNT" />
+		<result property="parentAnswerNo" column="PARENT_ANSWER_NO" />
+		<result property="likeCnt" column="LIKE_CNT" />
+		<result property="dislikeCnt" column="DISLIKE_CNT" />
+		<result property="likeYn" column="LIKE_YN" />
+		<result property="dislikeYn" column="DISLIKE_YN" />		
+		<result property="rn" column="RN" />		
+	</resultMap>
+
+	<sql id="conditionSql">
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="bbsNm != null and bbsNm != ''">
+			<![CDATA[
+			AND B.BBS_NM LIKE '%' || #{bbsNm} || '%'
+			]]>
+		</if>
+		
+		<if test="useAt != null and useAt != ''">
+			<![CDATA[
+			AND A.USE_AT = #{useAt} 
+			]]>
+		</if>
+		
+		<if test="answer != null and answer != ''">
+			<![CDATA[
+			AND A.ANSWER LIKE '%' || #{answer} || '%'
+			]]>
+		</if>
+		
+		<if test="nttId != null and nttId != ''">
+			<![CDATA[
+			AND A.NTT_ID = #{nttId} 
+			]]>
+		</if>
+		
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID = #{bbsId}		
+			]]>
+		</if>
+		
+		<if test="nttSj != null and nttSj != ''">
+			<![CDATA[
+			AND B.NTT_SJ LIKE '%' || #{nttSj} || '%'		
+			]]>
+		</if>
+		
+		<if test="parentAnswerNo != null and parentAnswerNo != ''">
+			<![CDATA[
+			AND A.PARENT_ANSWER_NO = #{parentAnswerNo}		
+			]]>
+		</if>
+		
+		<if test="parentAnswerNo == null or parentAnswerNo == ''">
+			<![CDATA[
+			AND A.PARENT_ANSWER_NO is null		
+			]]>
+		</if>
+						
+	</sql>
+	
+	<sql id="nextPageConditionSql">
+		<if test="nextAnswerNo != null and nextAnswerNo != ''">
+			<![CDATA[
+			AND A.ANSWER_NO < #{nextAnswerNo}		
+			]]>
+		</if>
+		
+		<if test="topAnswerNo != null and topAnswerNo != ''">
+			<![CDATA[
+			AND A.ANSWER_NO > #{topAnswerNo}		
+			]]>
+		</if>
+						
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.NTT_ID,
+			A.BBS_ID,
+			B.NTT_SJ,
+			C.BBS_NM,
+			A.ANSWER_NO,
+			A.WRTER_ID,
+			A.WRTER_NM,
+			A.ANSWER,
+			A.USE_AT,
+			A.PARENT_ANSWER_NO, 
+			A.[PASSWORD] as "PASSWORD",	
+			TO_CHAR(A.FRST_REGIST_PNTTM, 'YYYY-MM-DD HH24:MI:SS') as FRST_REGIST_PNTTM ,
+			A.FRST_REGISTER_ID,			
+			TO_CHAR(A.LAST_UPDT_PNTTM, 'YYYY-MM-DD HH24:MI:SS') as LAST_UPDT_PNTTM ,
+			A.LAST_UPDUSR_ID,
+			( SELECT COUNT(*) FROM COMTNCOMMENT D WHERE D.PARENT_ANSWER_NO = A.ANSWER_NO ) AS ANSWER_CNT ,
+			( SELECT NVL(COUNT(COMMENT_REACTION_SEQ), 0) FROM TB_BBS_COMMENT_REACTION E WHERE E.ANSWER_NO = A.ANSWER_NO AND E.VOTE_TYPE = 'LIKE' AND E.DEL_YN <> 'Y' ) AS LIKE_CNT ,
+			( SELECT NVL(COUNT(COMMENT_REACTION_SEQ), 0) FROM TB_BBS_COMMENT_REACTION F WHERE F.ANSWER_NO = A.ANSWER_NO AND F.VOTE_TYPE = 'DISLIKE' AND F.DEL_YN <> 'Y') AS DISLIKE_CNT ,
+			( SELECT NVL2(COMMENT_REACTION_SEQ, 'Y', 'N') FROM TB_BBS_COMMENT_REACTION G WHERE G.ANSWER_NO = A.ANSWER_NO AND G.VOTE_TYPE = 'LIKE' AND G.DEL_YN <> 'Y' AND G.FRST_REGISTER_ID = #{esntlId} ) AS LIKE_YN ,
+			( SELECT NVL2(COMMENT_REACTION_SEQ, 'Y', 'N') FROM TB_BBS_COMMENT_REACTION H WHERE H.ANSWER_NO = A.ANSWER_NO AND H.VOTE_TYPE = 'DISLIKE' AND H.DEL_YN <> 'Y' AND H.FRST_REGISTER_ID = #{esntlId} ) AS DISLIKE_YN ,			
+			ROW_NUMBER() OVER(ORDER BY A.ANSWER_NO asc) RN
+		FROM
+			COMTNCOMMENT A,
+			COMTNBBS B ,
+			COMTNBBSMASTER C
+		WHERE			
+			A.NTT_ID = B.NTT_ID
+			AND A.BBS_ID = B.BBS_ID
+			AND B.BBS_ID = C.BBS_ID
+			AND A.USE_AT = 'Y'
+			AND B.USE_AT = 'Y'
+	]]>	
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />		
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB.ANSWER_NO desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />			
+		<include refid="nextPageConditionSql" />
+		
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<![CDATA[ AND A.NTT_ID = #{nttId} ]]>
+	</select>
+	
+	<select id="minKeyValue" resultType="java.util.HashMap">
+		<![CDATA[			
+			SELECT
+				MIN(ANSWER_NO) as minAnswerNo
+			FROM
+				COMTNCOMMENT A
+			WHERE
+				A.USE_AT = 'Y'
+				AND A.NTT_ID = #{nttId}
+				AND A.BBS_ID = #{bbsId}
+		]]>
+		<if test="parentAnswerNo != null and parentAnswerNo != ''">
+			<![CDATA[
+			AND A.PARENT_ANSWER_NO = #{parentAnswerNo}		
+			]]>
+		</if>
+		
+		<if test="parentAnswerNo == null or parentAnswerNo == ''">
+			<![CDATA[
+			AND A.PARENT_ANSWER_NO is null		
+			]]>
+		</if>
+	</select>
+	
+	
+</mapper>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="tblCud">	
+
+	<resultMap id="resultMapObj" type="nexchal.com.dao.meta.vo.TblCudVO">		
+		<result column="TB_META_URL_TBL_CUD_M_SQ" property="tbMetaUrlTblCudMSq" /> 
+		<result column="TABLE_NAME" property="tableName" />		
+		<result column="PROGRM_FILE_NM" property="progrmFileNm" />
+		<result column="URL" property="url" />
+		<result column="CUD_GB" property="cudGb" />
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="delYn" column="DEL_YN" />
+		<result property="rn" column="RN" />
+		
+	</resultMap>
+	
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>	
+		
+		
+		<if test="cudGb != null and cudGb != ''">
+			<![CDATA[
+			AND CUD_GB = #{cudGb}
+			]]>
+		</if>		
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<include refid="conditionSql"/>	
+	
+		<if test="tableName != null and tableName != ''">
+			<![CDATA[
+			AND TABLE_NAME like '%' || #{tableName} || '%'
+			]]>
+		</if>	
+		
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			AND url like '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.TB_META_URL_TBL_CUD_M_SQ,
+			A.TABLE_NAME,
+			A.PROGRM_FILE_NM,
+			A.CUD_GB,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.DEL_YN,
+			B.URL,
+			ROW_NUMBER() OVER(ORDER BY A.TB_META_URL_TBL_CUD_M_SQ asc) as RN
+		FROM
+			TB_META_URL_TBL_CUD_M A
+			, COMTNPROGRMLIST B 
+		WHERE A.PROGRM_FILE_NM = B.PROGRM_FILE_NM		
+	]]>		
+	
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_META_URL_TBL_CUD_M_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>	
+	
+	</select>
+	
+	<select id="selectSequence" resultType="String">	
+	<![CDATA[
+		SELECT
+			TB_META_URL_TBL_CUD_M_SQ
+		FROM TB_META_URL_TBL_CUD_M
+		WHERE rownum = '1' AND ( 
+			PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'Manage'
+			OR PROGRM_FILE_NM = #{progrmFileNm}
+		) AND TABLE_NAME = #{table_name} AND CUD_GB = #{cud_gb}
+	]]>				
+	</select>
+	
+</mapper>

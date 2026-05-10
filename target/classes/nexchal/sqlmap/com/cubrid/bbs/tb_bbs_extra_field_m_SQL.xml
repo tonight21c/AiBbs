@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bbsExtraField">
+
+	<resultMap id="resultMapObj" type="nexchal.com.bbs.vo.BbsExtraField">
+		<result property="tbBbsExtraFieldMSq" column="TB_BBS_EXTRA_FIELD_M_SQ" />
+		<result property="bbsId" column="BBS_ID" />
+		<result property="bbsNm" column="BBS_NM" />
+		<result property="fieldName" column="FIELD_NAME" />
+		<result property="fieldNameKor" column="FIELD_NAME_KOR" />
+		<result property="fieldType" column="FIELD_TYPE" />
+		<result property="reqYn" column="REQ_YN" />
+		<result property="codeId" column="CODE_ID" />
+		<result property="upperFieldName" column="UPPER_FIELD_NAME" />
+		<result property="upperFieldValue" column="UPPER_FIELD_VALUE" />
+		<result property="pattern" column="PATTERN" />
+		<result property="maxValue" column="MAX_VALUE" />
+		<result property="minValue" column="MIN_VALUE" />
+		<result property="delYn" column="DEL_YN" />
+		<result property="defaultValue" column="DEFAULT_VALUE" />
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />		
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID LIKE '%' || #{bbsId} || '%'
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="bbsNm != null and bbsNm != ''">
+			<![CDATA[
+			AND B.BBS_NM LIKE '%' || #{bbsNm} || '%'
+			]]>
+		</if>
+		
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID LIKE '%' || #{bbsId} || '%'
+			]]>
+		</if>
+		
+		<if test="fieldName != null and fieldName != ''">
+			<![CDATA[
+			AND FIELD_NAME LIKE '%' || #{fieldName} || '%'
+			]]>
+		</if>
+		
+		<if test="fieldNameKor != null and fieldNameKor != ''">
+			<![CDATA[
+			AND FIELD_NAME_KOR LIKE '%' || #{fieldNameKor} || '%'
+			]]>
+		</if>
+		
+		<if test="fieldType != null and fieldType != ''">
+			<![CDATA[
+			AND FIELD_TYPE LIKE '%' || #{fieldType} || '%'
+			]]>
+		</if>
+				
+				
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.TB_BBS_EXTRA_FIELD_M_SQ,
+			A.BBS_ID,
+			A.FIELD_NAME,
+			A.FIELD_NAME_KOR,
+			A.FIELD_TYPE,
+			A.REQ_YN,
+			A.CODE_ID,
+			A.UPPER_FIELD_NAME,
+			A.UPPER_FIELD_VALUE,
+			A.PATTERN,
+			A.MAX_VALUE,
+			A.MIN_VALUE,
+			A.DEL_YN,
+			A.DEFAULT_VALUE,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			B.BBS_NM,
+			ROW_NUMBER() OVER(ORDER BY A.TB_BBS_EXTRA_FIELD_M_SQ asc) RN
+		FROM
+			TB_BBS_EXTRA_FIELD_M A,
+			COMTNBBSMASTER B
+		WHERE
+			A.BBS_ID = B.BBS_ID AND DEL_YN <> 'Y' ]]>		
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>		
+		<![CDATA[		
+		ORDER BY
+			A.BBS_ID ASC
+	]]>
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_BBS_EXTRA_FIELD_M_SQ asc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<![CDATA[ AND TB_BBS_EXTRA_FIELD_M_SQ = #{tbBbsExtraFieldMSq} ]]>
+	</select>
+	
+	
+</mapper>

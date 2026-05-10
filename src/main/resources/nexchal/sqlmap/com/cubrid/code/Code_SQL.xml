@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="codeDao">
+	
+	<resultMap id="codeMap" type="nexchal.com.code.Code">
+		<result property="code_tree_seq_no" column="code_tree_seq_no"/>
+		<result property="parent_code_tree_seq_no" column="parent_code_tree_seq_no"/>
+		<result property="code_id" column="code_id"/>
+		<result property="code" column="code"/>
+		<result property="code_ordr" column="code_ordr"/>
+		<result property="kor_name" column="kor_name"/>
+		<result property="is_leaf" column="is_leaf"/>
+		<result property="ins_url" column="ins_url"/>
+		<result property="upd_url" column="upd_url"/>
+		<result property="text" column="text"/>
+		<result property="id" column="id"/>
+		<result property="icon" column="icon"/>
+	</resultMap>
+	
+	<select id="selectCodeTree" parameterType="map" resultMap="codeMap">
+	<![CDATA[
+		SELECT
+			code_tree_seq_no,
+			parent_code_tree_seq_no,
+			code_id,
+			code,
+			code_tree_seq_no as id,
+			code_ordr,
+			code_nm,
+			code_nm as text,
+			is_leaf,
+			ins_url,
+			upd_url,
+			DECODE( is_leaf, '1', 'jstree-file', '0', '') as icon			
+		FROM VW_CODE_TREE WHERE 1=1 
+	]]>
+	
+	<if test="URL != '' and URL != null">
+		<![CDATA[ AND INS_URL = #{URL} OR UPD_URL = #{URL} ]]>
+	</if>
+		
+	</select>
+	
+</mapper>

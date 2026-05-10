@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="zipSearch">
+
+
+	<sql id="conditionSql">
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID LIKE '%' || #{bbsId} || '%'
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchKeyword != null and searchKeyword != ''">
+			<![CDATA[
+			AND 
+			( 
+				ADDRESS1 LIKE '%' || #{searchKeyword} || '%'
+				OR ADDRESS2 LIKE '%' || #{searchKeyword} || '%'
+			)
+			]]>
+		</if>				
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[
+	SELECT
+		*
+	FROM
+	(		
+		SELECT
+			ZIP,
+			SN,
+			CTPRVN_NM || ' ' || SIGNGU_NM || ' ' || EMD_NM || ' ' || LI_BULD_NM AS ADDRESS1 ,
+			CTPRVN_NM || ' ' || SIGNGU_NM || ' ' || LNBR_DONG_HO || ' ' || LI_BULD_NM AS ADDRESS2,
+			ROW_NUMBER() OVER(ORDER BY SN asc) RN
+		FROM
+			COMTCZIP
+	) ]]>		
+	
+	</sql>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY SN asc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+</mapper>

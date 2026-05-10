@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="stsOrgSubmitStatus">	
+
+	
+	<sql id="conditionSql">		
+		
+		<if test="stsNm != null and stsNm != '' ">
+			<![CDATA[ 
+			AND STS_NM LIKE '%' || #{stsNm} || '%'
+			]]>
+		</if>
+		
+		<if test="orgNm != null and orgNm != '' ">
+			<![CDATA[ 
+			AND ORG_NM LIKE '%' || #{orgNm} || '%'
+			]]>
+		</if>		
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_STS_ORG_SUBMIT_STATUS_M_SQ,
+			BASIC_SUBMIT_YN,
+			FACILITY_SUBMIT_YN,
+			EMPLOYEE_SUBMIT_YN,
+			LOCAL_KOREAN_SUPLY_SUBMIT_YN,
+			FRST_REGISTER_ID,
+			FRST_REGIST_PNTTM,
+			LAST_UPDUSR_ID,
+			LAST_UPDT_PNTTM,
+			STS_NM,
+			ORG_NM,
+			ROW_NUMBER() OVER(ORDER BY TB_STS_ORG_SUBMIT_STATUS_M_SQ asc) RN
+		FROM
+			TB_STS_ORG_SUBMIT_STATUS_M
+		WHERE
+			1 = 1
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_STS_ORG_SUBMIT_STATUS_M_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_STS_ORG_SUBMIT_STATUS_M_SQ desc) pagingRn,
+			TB.* 
+		FROM 
+		(
+	]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		) TB				
+	]]>
+	</select>
+	
+	
+	
+	
+</mapper>

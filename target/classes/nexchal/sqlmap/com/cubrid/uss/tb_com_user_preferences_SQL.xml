@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="userPref">
+
+	<resultMap id="resultMapObj" type="egovframework.com.adm.user.vo.UserPrefVO">
+		<result property="userId" column="USER_ID" />		
+		<result property="esntlId" column="ESNTL_ID" />
+		<result property="userNm" column="USER_NM" />		
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="themeMode" column="THEME_MODE" />
+		<result property="contentsSignature" column="CONTENTS_SIGNATURE" />
+		<result property="contentsSignatureWithoutHtml" column="CONTENTS_SIGNATURE_WITHOUT_HTML" />
+		
+		
+		<result property="rn" column="RN" />		
+	</resultMap>
+
+	<sql id="conditionSql">
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="userNm != null and userNm != ''">
+			<![CDATA[
+			AND 
+			(
+				USER_ID LIKE '%' || #{userNm} || '%'
+				OR USER_NM LIKE '%' || #{userNm} || '%'
+			)
+			]]>
+		</if>
+		
+		
+		
+						
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.ESNTL_ID
+			, B.USER_ID
+			, B.USER_NM
+			, CONTENTS_SIGNATURE
+			, REGEXP_REPLACE(A.CONTENTS_SIGNATURE, '<[^>]+>', '') AS CONTENTS_SIGNATURE_WITHOUT_HTML
+			, THEME_MODE
+			, A.LAST_UPDUSR_ID
+			, A.LAST_UPDT_PNTTM
+			, ROW_NUMBER() OVER(ORDER BY A.ESNTL_ID ASC) RN
+		FROM
+			TB_COM_USER_PREFERENCES A
+			, TB_COM_USER B
+		WHERE A.ESNTL_ID = B.ESNTL_ID AND B.DEL_YN <> 'Y' ]]>		
+	
+	</sql>
+	
+	<sql id="selectDetailSql">
+		<include refid="selectSql"></include>
+		<if test="esntlId != null and esntlId != ''">
+			<![CDATA[ AND A.esntl_id = #{esntlId} ]]>
+		</if>
+		<if test="uniqId != null and uniqId != ''">
+			<![CDATA[ AND A.esntl_id = #{uniqId} ]]>
+		</if>
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />		
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 			
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY ESNTL_ID desc) pagingRn,
+			 	TB.* 
+			 FROM 
+			 (
+	]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectDetailSql"></include>		
+	</select>
+	
+    
+   
+	
+	
+    
+    
+	
+</mapper>

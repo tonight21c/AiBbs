@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="memberGroup">	
+
+	<resultMap id="resultMapObj" type="nexchal.com.auth.vo.GroupMemberVO">
+		<result column="GROUP_ID" property="groupId" />
+		<result column="GROUP_NM" property="groupNm" />
+		<result column="USER_ID" property="userId" />
+		<result column="USER_NM" property="userNm" />
+		<result column="CREAT_DE" property="creatDe" />	
+		<result column="ESNTL_ID" property="esntlId" />
+		<result column="GROUP_MEMBER_SQ" property="groupMemberSq" />		
+		<result column="DEL_YN" property="delYn" />
+	</resultMap>
+	
+	<sql id="conditionSql">
+		<if test="esntlId != null and esntlId != ''">
+			<![CDATA[
+			AND A.ESNTL_ID = #{esntlId}
+			]]>
+		</if>	
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<include refid="conditionSql"/>	
+	
+		<if test="groupId != null and groupId != ''">
+			<![CDATA[
+			AND (
+				A.GROUP_ID like '%' || #{groupId} || '%'
+				OR B.GROUP_NM like '%' || #{groupId} || '%'
+			)
+			]]>
+		</if>		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY GROUP_MEMBER_SQ asc) as RN ,
+			GROUP_MEMBER_SQ,
+			A.GROUP_ID,
+			B.GROUP_NM,
+			C.USER_ID,
+			C.USER_NM,
+			A.ESNTL_ID,
+			TO_CHAR(A.CREAT_DE, 'YYYY-MM-DD') AS CREAT_DE,
+			A.DEL_YN
+		FROM
+			TB_COM_GROUP_MEMBER A
+			,  COMTNAUTHORGROUPINFO B
+			, TB_COM_USER C
+		WHERE
+			A.GROUP_ID = B.GROUP_ID
+			AND A.ESNTL_ID = C.ESNTL_ID
+			AND A.DEL_YN <> 'Y'	
+			AND A.ESNTL_ID = #{esntlId}
+	]]>
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY GROUP_MEMBER_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>	
+	
+	</select>
+	
+	
+	
+	
+</mapper>

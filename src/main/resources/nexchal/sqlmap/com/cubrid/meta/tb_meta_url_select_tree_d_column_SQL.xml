@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="selectTreeDetailColumn">	
+	
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlSelectTreeMSq != null and tbMetaUrlSelectTreeMSq != ''">
+			<![CDATA[
+			AND TB_META_URL_SELECT_TREE_M_SQ = #{tbMetaUrlSelectTreeMSq}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND url LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>	
+		
+		<if test="tableName != null and tableName != ''">
+			<![CDATA[
+			AND TABLE_NAME LIKE '%' || #{tableName} || '%'
+			]]>
+		</if>	
+		<if test="columnName != null and columnName != ''">
+			<![CDATA[
+			AND COLUMN_NAME LIKE '%' || #{columnName} || '%'
+			]]>
+		</if>	
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_META_URL_SELECT_TREE_D_COLUMN_SQ,
+			A.TB_META_URL_SELECT_TREE_D_SQ,
+			COLUMN_NAME,
+			A.[ALIAS] as "ALIAS",
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.DEL_YN,
+			B.TABLE_NAME,
+			D.URL,
+			ROW_NUMBER() OVER(ORDER BY A.TB_META_URL_SELECT_TREE_D_COLUMN_SQ asc) as RN			
+		FROM
+			TB_META_URL_SELECT_TREE_D_COLUMN A,
+			TB_META_URL_SELECT_TREE_D B,
+			TB_META_URL_SELECT_TREE_M C,
+			COMTNPROGRMLIST D
+		WHERE
+			A.DEL_YN <> 'Y' 
+			AND A.TB_META_URL_SELECT_TREE_D_SQ = B.TB_META_URL_SELECT_TREE_D_SQ
+			AND B.TB_META_URL_SELECT_TREE_M_SQ = C.TB_META_URL_SELECT_TREE_M_SQ 
+			AND C.PROGRM_FILE_NM = D.PROGRM_FILE_NM ]]>
+		
+	</sql>
+	
+	<select id="select" resultType="string">
+		<![CDATA[ SELECT		
+			NVL2([ALIAS], [ALIAS], COLUMN_NAME)
+		FROM
+		( ]]>
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+		<![CDATA[ ) ]]>
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SELECT_TREE_D_COLUMN_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql" />	
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	</select>
+	
+	
+	
+</mapper>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="viewInfo">
+	
+	
+	<select id="selectViewInfo" resultType="map">
+	<![CDATA[
+		SELECT
+			view_jsp_path,
+			progrm_file_nm,
+			layout_jsp_path,
+			group_nm,
+			url,
+			progrm_korean_nm
+		FROM
+			vw_view_info
+		WHERE
+			URL = #{URL} and rownum = 1
+	]]>		
+	</select>
+	
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlViewInfoMSq != null and tbMetaUrlViewInfoMSq != ''">
+			<![CDATA[
+			AND TB_META_URL_VIEW_INFO_M_SQ = #{tbMetaUrlViewInfoMSq}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND url LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>	
+		
+		<if test="viewJspPath != null and viewJspPath != ''">
+			<![CDATA[
+			AND VIEW_JSP_PATH LIKE '%' || #{viewJspPath} || '%'
+			]]>
+		</if>	
+		<if test="progrmFileNm != null and progrmFileNm != ''">
+			<![CDATA[
+			AND 
+				( 
+					PROGRM_FILE_NM LIKE '%' || #{progrmFileNm} || '%'
+					OR PROGRM_KOREAN_NM LIKE '%' || #{progrmFileNm} || '%'
+				)
+			]]>
+		</if>	
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[		
+	SELECT	
+		TB_META_URL_VIEW_INFO_M_SQ,
+		TB_META_URL_VIEW_GROUP_M_SQ,
+		PROGRM_FILE_NM,
+		VIEW_JSP_PATH,
+		DEL_YN,
+		VIEW_NM,
+		LAYOUT_JSP_PATH,
+		GROUP_NM,
+		URL,
+		PROGRM_KOREAN_NM,
+		ROW_NUMBER() OVER(ORDER BY TB_META_URL_VIEW_INFO_M_SQ asc) RN
+	FROM
+		VW_VIEW_INFO 
+	WHERE 1=1]]>
+		
+	</sql>
+	
+	<select id="select" resultType="string">
+		<![CDATA[ SELECT		
+			NVL2([ALIAS], [ALIAS], COLUMN_NAME)
+		FROM
+		( ]]>
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+		<![CDATA[ ) ]]>
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_VIEW_INFO_M_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql" />	
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	</select>
+	
+</mapper>

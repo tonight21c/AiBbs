@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="viewGroup">
+	
+	<sql id="conditionSql">
+		<if test="tbMetaUrlViewGroupMSq != null and tbMetaUrlViewGroupMSq != ''">
+			<![CDATA[
+			AND TB_META_URL_VIEW_GROUP_M_SQ = #{tbMetaUrlViewGroupMSq}
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlViewSkinMSq != null and tbMetaUrlViewSkinMSq != ''">
+			<![CDATA[
+			AND TB_META_URL_VIEW_SKIN_M_SQ = #{tbMetaUrlViewSkinMSq}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="groupNm != null and groupNm != ''">
+			<![CDATA[
+			AND GROUP_NM LIKE '%' || #{groupNm} || '%'
+			]]>
+		</if>	
+		
+		<if test="layoutJspPath != null and layoutJspPath != ''">
+			<![CDATA[
+			AND LAYOUT_JSP_PATH LIKE '%' || #{layoutJspPath} || '%'
+			]]>
+		</if>				
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[		
+	SELECT
+		TB_META_URL_VIEW_GROUP_M_SQ,
+		TB_META_URL_VIEW_SKIN_M_SQ,
+		GROUP_NM,
+		LAYOUT_JSP_PATH,
+		ROW_NUMBER() OVER(ORDER BY TB_META_URL_VIEW_GROUP_M_SQ asc) RN
+	FROM
+		TB_META_URL_VIEW_GROUP_M ]]>
+		
+	</sql>
+	
+	<select id="select" resultType="string">
+		<![CDATA[ SELECT		
+			NVL2([ALIAS], [ALIAS], COLUMN_NAME)
+		FROM
+		( ]]>
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+		<![CDATA[ ) ]]>
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_VIEW_GROUP_M_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql" />	
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	</select>
+	
+</mapper>

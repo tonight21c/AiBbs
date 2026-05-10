@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="dataModifyFrm">
+
+	<resultMap id="resultMapObj" type="nexchal.com.mvc.meta.vo.DataModifyFrm">		
+		
+		<result column="SUBMIT_EVENT_HNDLR" property="submitEventHndlr" />
+		<result column="TB_META_URL_DATA_MODIFY_FRM_M_SQ" property="tbMetaUrlDataModifyFrmMSq" />
+		<result column="MODIFY_FRM_NAME" property="modifyFrmName" />
+		<result column="PROGRM_FILE_NM" property="progrmFileNm" />
+		<result column="METHOD" property="method" />
+		<result column="LAST_UPDUSR_ID" property="lastUpdusrId" />
+		<result column="LAST_UPDT_PNTTM" property="lastUpdtPnttm" />
+		<result column="FRST_REGISTER_ID" property="frstRegisterId" />
+		<result column="FRST_REGIST_PNTTM" property="frstRegistPnttm" />
+		<result column="FRM_ORD" property="frmOrd" />
+		<result column="DEL_YN" property="delYn" />
+		<result column="CSS_CLASS" property="cssClass" />
+		<result column="ACTION" property="action" />
+		<result column="VIEW_JSP_PATH" property="viewJspPath" />
+		<result column="MODEL_ATTRIBUTE" property="modelAttribute" />		
+		<result column="UPLOAD_FRM_NAME" property="uploadFrmName" />
+		<result column="TB_META_URL_EXCEL_UPLOAD_M_SQ" property="tbMetaUrlExcelUploadMSq" />
+		<result property="url" column="URL" />
+		<result property="rn" column="RN" />
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>
+		<if test="progrmFileNm != null and progrmFileNm != '' ">
+			<![CDATA[ 
+			AND A.PROGRM_FILE_NM = #{progrmFileNm}
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlDataModifyFrmMSq != null and tbMetaUrlDataModifyFrmMSq != '' ">
+			<![CDATA[ 
+			AND A.TB_META_URL_DATA_MODIFY_FRM_M_SQ = #{tbMetaUrlDataModifyFrmMSq}
+			]]>
+		</if>
+		
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND B.URL LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="modifyFrmName != null and modifyFrmName != ''">
+			<![CDATA[
+			AND MODIFY_FRM_NAME LIKE '%' || #{modifyFrmName} || '%'
+			]]>
+		</if>
+		
+		<if test="action != null and action != ''">
+			<![CDATA[
+			AND A.[ACTION] LIKE '%' || #{action} || '%'
+			]]>
+		</if>		
+		
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.TB_META_URL_DATA_MODIFY_FRM_M_SQ,
+			A.MODIFY_FRM_NAME,
+			A.[METHOD] AS "METHOD",
+			A.[ACTION] AS "ACTION",
+			A.ENCTYPE,
+			A.DEL_YN,
+			A.FRM_ORD,
+			A.PROGRM_FILE_NM,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.CSS_CLASS,
+			A.SUBMIT_EVENT_HNDLR, 
+			A.VIEW_JSP_PATH, 
+			B.URL,
+			A.MODEL_ATTRIBUTE,
+			C.UPLOAD_FRM_NAME,
+			A.TB_META_URL_EXCEL_UPLOAD_M_SQ,
+			A.TB_META_URL_BTN_M_SQ,
+			D.BTN_M_NAME,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_DATA_MODIFY_FRM_M_SQ asc) as RN
+		FROM
+			TB_META_URL_DATA_MODIFY_FRM_M A
+			INNER JOIN COMTNPROGRMLIST B ON A.progrm_file_nm = B.progrm_file_nm
+			LEFT OUTER JOIN TB_META_URL_EXCEL_UPLOAD_M C ON A.TB_META_URL_EXCEL_UPLOAD_M_SQ = C.TB_META_URL_EXCEL_UPLOAD_M_SQ
+			LEFT OUTER JOIN TB_META_URL_BTN_M D ON A.TB_META_URL_BTN_M_SQ = D.TB_META_URL_BTN_M_SQ
+		WHERE
+			A.DEL_YN <> 'Y' ]]>	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />
+		<![CDATA[
+			ORDER BY
+				FRM_ORD ASC
+		]]>	
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_DATA_MODIFY_FRM_M_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	</select>
+	
+	
+	<select id="selectUserManageInputLst" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<![CDATA[
+		
+		AND B.PROGRM_FILE_NM in (
+			'EgovMberSbscrbView'
+			, 'PageUpdateFrm'
+			, 'AdmAjaxUserUpdateFrm'
+			, 'AjaxUpdateFrm'
+		)
+		
+		]]>	
+	</select>
+	
+	<select id="selectSequence" resultType="String">	
+	<![CDATA[
+		SELECT
+			TB_META_URL_DATA_MODIFY_FRM_M_SQ
+		FROM TB_META_URL_DATA_MODIFY_FRM_M
+		WHERE rownum = '1' and PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'Manage'
+	]]>				
+	</select>
+	
+	<select id="selectSequence2" resultType="String">	
+	<![CDATA[
+		SELECT
+			TB_META_URL_DATA_MODIFY_FRM_M_SQ
+		FROM TB_META_URL_DATA_MODIFY_FRM_M
+		WHERE rownum = '1' and PROGRM_FILE_NM = 'Ajax' || #{manageSubject} || 'UpdateFrm'
+	]]>				
+	</select>
+	
+	
+
+
+</mapper>

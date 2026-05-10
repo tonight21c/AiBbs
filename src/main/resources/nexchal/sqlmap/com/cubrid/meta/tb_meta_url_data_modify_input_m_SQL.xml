@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="dataModifyInput">
+
+	<resultMap id="resultMapObj" type="nexchal.com.mvc.meta.vo.DataModifyInput">
+		<result property="tbMetaUrlDataModifyInputMSq" column="TB_META_URL_DATA_MODIFY_INPUT_M_SQ" />
+		<result property="title" column="TITLE" />
+		<result property="inputName" column="INPUT_NAME" />
+		<result property="inputType" column="INPUT_TYPE" />
+		<result property="reqYn" column="REQ_YN" />
+		<result property="codeId" column="CODE_ID" />
+		<result property="upperInputName" column="UPPER_INPUT_NAME" />
+		<result property="upperInputValue" column="UPPER_INPUT_VALUE" />
+		<result property="pattern" column="PATTERN" />
+		<result property="keyFieldYn" column="KEY_FIELD_YN" />
+		<result property="maxValue" column="MAX_VALUE" />
+		<result property="minValue" column="MIN_VALUE" />
+		<result property="inputLabel" column="INPUT_LABEL" />
+		<result property="inputClass" column="INPUT_CLASS" />
+		<result property="inputStyle" column="INPUT_STYLE" />
+		<result property="delYn" column="DEL_YN" />
+		<result property="defaultValue" column="DEFAULT_VALUE" />
+		<result property="inputOrd" column="INPUT_ORD" />
+		<result property="progrmFileNm" column="PROGRM_FILE_NM" />
+		<result property="progrmKoreanNm" column="PROGRM_KOREAN_NM" />		
+		<result property="tbMetaUrlBtnMSq" column="TB_META_URL_BTN_M_SQ" />
+		<result column="TB_META_URL_DATA_MODIFY_FRM_M_SQ" property="tbMetaUrlDataModifyFrmMSq" />
+		
+		<result property="rn" column="RN" />
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>
+		<if test="tbMetaUrlDataModifyFrmMSq != null and tbMetaUrlDataModifyFrmMSq != ''">
+			<![CDATA[
+			AND A.TB_META_URL_DATA_MODIFY_FRM_M_SQ = #{tbMetaUrlDataModifyFrmMSq}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND C.URL LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="title != null and title != ''">
+			<![CDATA[
+			AND TITLE LIKE '%' || #{title} || '%'
+			]]>
+		</if>
+		
+		<if test="inputName != null and inputName != ''">
+			<![CDATA[
+			AND INPUT_NAME LIKE '%' || #{inputName} || '%'
+			]]>
+		</if>		
+		
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.TB_META_URL_DATA_MODIFY_INPUT_M_SQ,
+			A.TITLE,
+			A.INPUT_NAME,
+			A.INPUT_TYPE,
+			A.REQ_YN,
+			A.CODE_ID,
+			A.UPPER_INPUT_NAME,
+			A.UPPER_INPUT_VALUE,
+			A.PATTERN,
+			A.KEY_FIELD_YN,
+			A.MAX_VALUE,
+			A.MIN_VALUE,
+			A.INPUT_LABEL,
+			A.INPUT_CLASS,
+			A.INPUT_STYLE,
+			A.DEL_YN,
+			A.DEFAULT_VALUE,
+			A.INPUT_ORD,			
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.TB_META_URL_BTN_M_SQ,
+			A.TB_META_URL_DATA_MODIFY_FRM_M_SQ,
+			C.URL,
+			B.MODIFY_FRM_NAME,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_DATA_MODIFY_INPUT_M_SQ asc) RN
+		FROM
+			TB_META_URL_DATA_MODIFY_INPUT_M A
+			, TB_META_URL_DATA_MODIFY_FRM_M B
+			, COMTNPROGRMLIST C
+		WHERE
+			A.TB_META_URL_DATA_MODIFY_FRM_M_SQ = B.TB_META_URL_DATA_MODIFY_FRM_M_SQ
+			AND B.PROGRM_FILE_NM = C.PROGRM_FILE_NM
+			AND A.DEL_YN <> 'Y'  ]]>	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />
+		<![CDATA[
+			ORDER BY
+				INPUT_ORD ASC
+		]]>	
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_DATA_MODIFY_INPUT_M_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	</select>
+	
+	
+	<select id="selectUserManageInputLst" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<![CDATA[
+		
+		AND B.PROGRM_FILE_NM in (
+			'EgovMberSbscrbView'
+			, 'PageUpdateFrm'
+			, 'AdmAjaxUserUpdateFrm'
+			, 'AjaxUpdateFrm'
+		)
+		
+		]]>	
+	</select>
+	
+	
+
+
+</mapper>

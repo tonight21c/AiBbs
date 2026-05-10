@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="stsLectureStatus">	
+
+	
+	<sql id="conditionSql">		
+		
+		<if test="tbStsOrgSubmitStatusMSq != null and tbStsOrgSubmitStatusMSq != '' ">
+			<![CDATA[ 
+			AND TB_STS_ORG_SUBMIT_STATUS_M_SQ = #{tbStsOrgSubmitStatusMSq} 
+			]]>
+		</if>		
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_STS_LECTURE_STATUS_SQ,
+			TB_STS_ORG_SUBMIT_STATUS_M_SQ,
+			ROW_ORDR,
+			LECTURE_TYPE,
+			LECTURE_NM,
+			OVRSEAS_STUD_CNT,
+			LOCAL_STUD_CNT,
+			TEACH_CNT,
+			WEEK_PERH,
+			LECTURE_FORM,
+			LECTURE_ST_DT,
+			LECTURE_END_DT,
+			DEL_YN,
+			FRST_REGISTER_ID,
+			FRST_REGIST_PNTTM,
+			LAST_UPDUSR_ID,
+			LAST_UPDT_PNTTM,
+			ROW_NUMBER() OVER(ORDER BY ROW_ORDR asc) RN
+			
+		FROM
+			TB_STS_LECTURE_STATUS
+		WHERE
+			DEL_YN <> 'Y'
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT				
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE RN BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY ROW_ORDR asc) pagingRn,
+			TB.* 
+		FROM 
+		(
+	]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		) TB				
+	]]>
+	</select>
+	
+	<update id="modify" parameterType="map">
+	<![CDATA[			
+		
+		
+		MERGE INTO TB_STS_LECTURE_STATUS A
+		USING DB_ROOT
+		ON (
+			A.TB_STS_ORG_SUBMIT_STATUS_M_SQ = #{tbStsOrgSubmitStatusMSq}
+			and A.ROW_ORDR = #{rowOrdr}
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 		    					
+				LECTURE_TYPE = #{lectureType} ,
+				LECTURE_NM = #{lectureNm} ,
+				OVRSEAS_STUD_CNT = #{ovrseasStudCnt} ,
+				LOCAL_STUD_CNT = #{localStudCnt} ,
+				TEACH_CNT = #{teachCnt} ,
+				WEEK_PERH = #{weekPerh} ,
+				LECTURE_FORM = #{lectureForm} ,
+				LECTURE_ST_DT = #{lectureStDt} ,
+				LECTURE_END_DT = #{lectureEndDt} ,
+				DEL_YN = 'N',	
+				LAST_UPDT_PNTTM = SYSDATE
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	TB_STS_LECTURE_STATUS_SQ,
+			TB_STS_ORG_SUBMIT_STATUS_M_SQ,
+			ROW_ORDR,
+			LECTURE_TYPE,
+			LECTURE_NM,
+			OVRSEAS_STUD_CNT,
+			LOCAL_STUD_CNT,
+			TEACH_CNT,
+			WEEK_PERH,
+			LECTURE_FORM,
+			LECTURE_ST_DT,
+			LECTURE_END_DT
+	      )
+	      VALUES
+	      (
+	      	SQ_STS_LECTURE_STATUS.nextVal
+	      	, #{tbStsOrgSubmitStatusMSq}
+	      	, #{rowOrdr}
+	      	, #{lectureType}
+	      	, #{lectureNm}
+	      	, #{ovrseasStudCnt}
+	      	, #{localStudCnt}
+	      	, #{teachCnt}
+	      	, #{weekPerh}
+	      	, #{lectureForm}
+	      	, #{lectureStDt}
+	      	, #{lectureEndDt}
+	      )
+	]]>
+	</update>
+	
+	<update id="delete" parameterType="map">
+	<![CDATA[	
+		UPDATE	TB_STS_LECTURE_STATUS
+		SET DEL_YN = 'Y'
+		WHERE	TB_STS_ORG_SUBMIT_STATUS_M_SQ = #{tbStsOrgSubmitStatusMSq}
+		and ROW_ORDR < 1 and ROW_ORDR > #{rowOrdr} 	
+	]]>
+	</update>
+	
+	
+</mapper>

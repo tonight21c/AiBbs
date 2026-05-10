@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="gnrSimpleDao">
+	
+	<!-- 등록 프로그램 생성 -->
+	<update id="modifyPageRegistProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Page' || #{manageSubject} || 'Insert'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = 'Page' || #{manageSubjectKor} || '등록' ,
+				PROGRM_STRE_PATH = #{path} ,				
+				URL = #{path} || 'regist.do'
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{progrmFileNmPre} || 'Page' || #{manageSubject} || 'Insert' ,
+	      	'Page' || #{manageSubjectKor} || '등록' ,
+	      	#{path} ,
+	      	#{path} || 'regist.do'
+	      )	
+	]]>		
+	</update>
+	
+	<!-- table create info 정보 생성 -->
+	<update id="modifyTblCreateInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 D.COLUMN_NAME  = C.COLUMN_NAME AND C.TABLE_NAME = #{table_name} AND C.CUD_GB = 'C' )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET	         	
+		         	C.PROGRM_FILE_NM = #{progrmFileNmPre} || 'Page' || #{manageSubject} || 'Insert'
+		         	, C.INPUT_NAME = to_camel_case(D.COLUMN_NAME)
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( C.TABLE_NAME, C.COLUMN_NAME, 
+		      C.PROGRM_FILE_NM, 
+		      C.INPUT_NAME, 
+		      C.CUD_GB )
+		      
+		      VALUES ( D.TABLE_NAME, D.COLUMN_NAME, 
+		      #{progrmFileNmPre} || 'Page' || #{manageSubject} || 'Insert' , 
+		      to_camel_case(D.COLUMN_NAME) , 
+		      'C' )
+	]]>		
+	</update>
+	
+	<update id="modifyTblCUDKeyField" parameterType="map">
+	<![CDATA[		
+	
+		UPDATE TB_META_URL_TBL_CUD_M		
+		SET
+			key_field_yn ='Y'
+		WHERE 
+			progrm_file_nm in
+				(
+					#{progrmFileNmPre} || 'Page' || #{manageSubject} || 'UpdateFrm'
+					, #{progrmFileNmPre} || #{manageSubject} || 'Manage'
+				)
+			AND
+			COLUMN_NAME
+			IN
+			(
+				SELECT
+					KEY_ATTR_NAME
+				FROM
+					 DB_INDEX_KEY B
+				WHERE B.CLASS_NAME = #{table_name}					
+				AND index_name LIKE '%_pk'					
+			)
+			AND table_name =  #{table_name}
+	]]>		
+	</update>
+	
+</mapper>

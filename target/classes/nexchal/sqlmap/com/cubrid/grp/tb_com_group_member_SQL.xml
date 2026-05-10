@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="groupMember">	
+
+	<resultMap id="resultMapObj" type="nexchal.com.auth.vo.GroupMemberVO">
+		<result column="GROUP_ID" property="groupId" />
+		<result column="GROUP_NM" property="groupNm" />
+		<result column="USER_ID" property="userId" />
+		<result column="USER_NM" property="userNm" />
+		<result column="CREAT_DE" property="creatDe" />			
+		<result column="DEL_YN" property="delYn" />
+		<result column="AUTHOR_CODE" property="authorCode" />
+		
+	</resultMap>
+	
+	<sql id="conditionSql">
+		<if test="groupId != null and groupId != ''">
+			<![CDATA[
+			AND A.GROUP_ID = #{groupId}
+			]]>
+		</if>	
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<include refid="conditionSql"/>	
+	
+		<if test="groupId != null and groupId != ''">
+			<![CDATA[
+			AND (
+				A.GROUP_ID like '%' || #{groupId} || '%'
+				OR B.GROUP_NM like '%' || #{groupId} || '%'
+			)
+			]]>
+		</if>		
+		<if test="userId != null and userId != ''">
+			<![CDATA[
+			AND (
+				C.USER_ID like '%' || #{userId} || '%'
+				OR C.USER_NM like '%' || #{userId} || '%'
+			)
+			]]>
+		</if>	
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY GROUP_MEMBER_SQ asc) as RN ,
+			GROUP_MEMBER_SQ,
+			A.GROUP_ID,
+			B.GROUP_NM,
+			C.USER_ID,
+			A.ESNTL_ID,
+			C.USER_NM,
+			TO_CHAR(A.CREAT_DE, 'YYYY-MM-DD') AS CREAT_DE,
+			A.DEL_YN
+		FROM
+			TB_COM_GROUP_MEMBER A
+			,  COMTNAUTHORGROUPINFO B
+			, TB_COM_USER C
+		WHERE
+			A.GROUP_ID = B.GROUP_ID
+			AND A.ESNTL_ID = C.ESNTL_ID
+			AND A.DEL_YN <> 'Y'	
+			AND A.GROUP_ID = #{groupId}
+	]]>
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY GROUP_MEMBER_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>	
+	
+	</select>
+	
+	<sql id="selectUserSql">
+	<![CDATA[
+		SELECT
+			USER_ID,
+			ORGNZT_ID,
+			USER_NM,			
+			EMPL_NO,
+			ESNTL_ID,
+			SEXDSTN_CODE,
+			BRTHDY,
+			FXNUM,			
+			OFCPS_NM,
+			#{groupId} as GROUP_ID,
+			#{authorCode} as AUTHOR_CODE,
+			ROW_NUMBER() OVER(ORDER BY ESNTL_ID ASC) RN
+		FROM
+			TB_COM_USER
+		WHERE DEL_YN <> 'Y'	
+			AND (
+				USER_ID LIKE '%' || #{userNm} || '%'
+				OR USER_NM LIKE '%' || #{userNm} || '%'
+			)]]>
+		
+			<if test="groupId != null and groupId != ''">
+			<![CDATA[
+			AND ESNTL_ID NOT IN
+			(
+				SELECT ESNTL_ID FROM TB_COM_GROUP_MEMBER WHERE GROUP_ID = #{groupId} 
+			)
+			]]>
+			</if>
+			<if test="authorCode != null and authorCode != ''">
+			<![CDATA[
+			AND ESNTL_ID NOT IN
+			(
+				SELECT ESNTL_ID FROM COMTNUSERSCRTYESTBS WHERE AUTHOR_CODE = #{authorCode} 
+			)
+			]]>
+			</if>
+	</sql>
+	
+	<select id="totCntToAdd" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectUserSql"></include>
+			
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="userLstToAdd" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY ESNTL_ID asc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectUserSql"></include>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+	
+	
+</mapper>

@@ -1,0 +1,140 @@
+@charset "UTF-8";
+
+body.color_scheme_dark{background:#121212}
+body.color_scheme_dark *:not(input,font){ color:#bbb;}
+
+button { background-color:#333333; color:#a0a0a0; }
+.btn:hover { background-color: #555555; }
+
+input[type="text"]
+, input[type="password"]
+, input[type="tel"]
+, input[type="email"]
+, input[type="date"]
+, input[type="datetime-local"]
+{background-color:transparent; border:1px solid #d0d0d0; color:#d0d0d0;}
+
+.font-black{color:#e8e8e8;}
+.font-white{color:#333333;}
+.font-gray{color:#555555;}
+
+.border-white{border-color:#333333;}
+.border-color-gray{border-color:#555555;}
+
+.bg-blue{ background:#2F568A; }
+.bg-skyblue {background:#447CC7;}
+.bg-red{background: #e74c3c}
+
+.bg-blue:hover {background:#263c59;}
+.bg-skyblue:hover {background:#274d7f;}
+
+
+div#slide_map .inner {filter:invert(1)}
+
+
+/* Form */
+/* for IE10 */
+input::placeholder {color: #555; opacity: 1; /* 파이어폭스에서 뿌옇게 나오는 현상을 방지하기 위한 css */}
+input::-webkit-input-placeholder {color: #555;}
+/* IE */
+input:-ms-input-placeholder {color: #555;}
+/* Firefox */
+input:-mos-input-placeholder {color: #555;}
+
+a{ cursor:pointer; color:#aaa}
+a:link, a:visited, a:hover, a:active {color:#aaa}
+
+header#header .top_menu {background-color:#444444; }
+
+button.top-btn:focus{ border:1px solid #b9b9b9; }
+
+header#header .top_menu .t span {color: #5ca4e5; font-weight: 700;}
+header#header nav .gnb { background:transparent;}
+
+header#header .total_search .search_box input[type=text] { border-bottom: 1px solid #bfbfbf !important; }
+header#header .total_search .search_box button { filter: invert(1); }
+
+/* header#header .total_search .search_box button:hover {background-color:#666666; } */
+
+header#header .total_search .list li a {color: #222; }
+header#header .total_search .list li a strong {color: #222;}
+
+
+.util_menu .allmenu { filter: invert(1) }
+
+
+.board_list{ border-top:2px solid #e1e1e1; }
+
+.p_main .g_area {background: #080808;}
+
+header#header nav .gnb {background:#121212;  }
+
+header#header nav div.on {box-shadow: 2px 5px 5px #505050; }
+
+
+.location ul li a{filter:invert(1)}
+
+.paging .first {filter:invert(1);}
+.paging .prev {filter:invert(1);}
+.paging .next {filter:invert(1);}
+.paging .last {filter:invert(1);}
+
+.condition{border: 1px solid #dde2e5; }
+
+.f_select {filter:invert(1);}
+.f_select select option{color:#eeeeee !important; background-color:#121212;}
+
+
+.f_search
+, .f_text
+, .f_email
+, .f_password
+, .f_tel
+, .f_view 
+, .f_date_time
+, .f_datetime-local
+, .f_date{filter:invert(1); }
+
+.condition .btn:hover {background-color:#d0d0d0; } 
+
+.board_list td { border-bottom: 1px solid #444444}
+
+.paging .btn a { border:0; }
+.paging .btn { border-radius:5px;}
+
+.paging .prev {margin-right: 0;}
+.paging .next {margin-left: 0;}
+
+.paging > ul li a[href=""]:hover{ background-color:#444444; border-radius:100px; }  
+
+
+
+.board_view_top .tit {filter:invert(1)}
+.board_view_top .info dt {filter:invert(1)}
+.board_view_top .info dd {filter:invert(1)}
+
+.board_view_top .info .stars {filter:none !important}
+.board_view_top .info .stars::before {filter:invert(1)}
+
+
+
+div.moreBtnDiv{filter:invert(1);}
+.comment-box .notice strong{color:#9999dd !important;}
+
+#commentList div.commentListEleBx div.commentUsersCtrl button{filter:invert(1)}
+#commentList div.commentListEleBx div.replyBtnCtrl button{filter:invert(1)}
+
+.bbs-reaction-cnt{color:#444444 !important;}
+
+.title-and-menu ul li:has(a.cur) { background-color: #447CC7; }
+.title-and-menu ul li a span { color:#333333;}
+
+body.color_scheme_dark dialog {background:#121212}
+.board_attach dl dt{filter:invert(1)}
+.fileListRow button{background-color:#444444;}
+
+div.error-page-info { filter:invert(1); }
+div.error-page-info .btn_area { filter:invert(1); }
+.slick-dots{filter:invert(1)}
+div.question-wrap p a{filter:invert(1)}
+div.board_view div.info a{filter:invert(1)}

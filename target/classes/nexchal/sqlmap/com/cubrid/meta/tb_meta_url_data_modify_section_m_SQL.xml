@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="dataModifySection">
+
+	<resultMap id="resultMapObj" type="nexchal.com.mvc.meta.vo.DataModifySection">		
+		
+		<result column="TB_META_URL_DATA_MODIFY_FRM_M_SQ" property="tbMetaUrlDataModifyFrmMSq" />		
+		<result column="DATA_MODIFY_SECTION_TYPE" property="dataModifySectionType"/>
+		<result column="SECTION_ID" property="sectionId"/>
+		<result column="TB_META_URL_DATA_MODIFY_SECTION_M_SQ" property="tbMetaUrlDataModifySectionMSq"/>
+		<result column="TB_META_URL_TOAST_GRID_INFO_M_SQ" property="tbMetaUrlToastGridInfoMSq"/>
+		<result column="TB_META_URL_EXCEL_UPLOAD_M_SQ" property="tbMetaUrlExcelUploadMSq"/>
+		<result column="SECTION_ORDR" property="sectionOrdr"/>		
+		<result column="DEL_YN" property="delYn" />
+		<result column="TITLE" property="title" />
+		
+		<result column="MODIFY_FRM_NAME" property="modifyFrmName" />
+		<result column="GRID_INSTANCE_NAME" property="gridInstanceName" />
+		<result column="UPLOAD_FRM_TITLE" property="uploadFrmTitle" />
+		
+		<result column="SECTION_ORDR" property="sectionOrdr" />
+		<result column="CSS_CLASS" property="cssClass" />				
+		<result property="url" column="URL" />
+		<result column="MODIFY_FRM_URL" property="modifyFrmUrl" />
+		
+		<result column="PROGRM_FILE_NM" property="progrmFileNm" />
+		<result property="rn" column="RN" />
+		<result column="LAST_UPDUSR_ID" property="lastUpdusrId" />
+		<result column="LAST_UPDT_PNTTM" property="lastUpdtPnttm" />
+		<result column="FRST_REGISTER_ID" property="frstRegisterId" />
+		<result column="FRST_REGIST_PNTTM" property="frstRegistPnttm" />
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND B.URL LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="title != null and title != ''">
+			<![CDATA[
+			AND A.TITLE LIKE '%' || #{title} || '%'
+			]]>
+		</if>
+		
+		<if test="dataModifySectionType != null and dataModifySectionType != ''">
+			<![CDATA[
+			AND A.DATA_MODIFY_SECTION_TYPE LIKE '%' || #{dataModifySectionType} || '%'
+			]]>
+		</if>		
+		
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[
+		SELECT
+			A.TB_META_URL_DATA_MODIFY_SECTION_M_SQ,
+			A.PROGRM_FILE_NM,
+			A.CSS_CLASS,
+			A.SECTION_ID,
+			A.DATA_MODIFY_SECTION_TYPE,
+			A.TB_META_URL_DATA_MODIFY_FRM_M_SQ,
+			MODIFY_FRM_NAME ,
+			A.TB_META_URL_TOAST_GRID_INFO_M_SQ,
+			GRID_INSTANCE_NAME ,			
+			A.DEL_YN,
+			A.SECTION_ORDR,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			B.URL,
+			C.URL AS MODIFY_FRM_URL,
+			A.TITLE,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_DATA_MODIFY_SECTION_M_SQ asc) as RN
+		FROM
+			TB_META_URL_DATA_MODIFY_SECTION_M A
+			INNER JOIN COMTNPROGRMLIST B ON A.PROGRM_FILE_NM = B.PROGRM_FILE_NM
+			LEFT OUTER JOIN VW_META_URL_DATA_MODIFY_FRM_M C ON A.TB_META_URL_DATA_MODIFY_FRM_M_SQ = C.TB_META_URL_DATA_MODIFY_FRM_M_SQ
+			LEFT OUTER JOIN TB_META_URL_TOAST_GRID_INFO_M D ON A.TB_META_URL_TOAST_GRID_INFO_M_SQ = D.TB_META_URL_TOAST_GRID_INFO_M_SQ			
+			
+		WHERE
+			A.DEL_YN <> 'Y'
+		 ]]>	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />
+		<![CDATA[
+			ORDER BY
+				SECTION_ORDR ASC
+		]]>	
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_DATA_MODIFY_SECTION_M_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	</select>
+	
+	
+	
+
+
+</mapper>

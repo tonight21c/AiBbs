@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="BbsSearch">	
+
+	
+	<sql id="conditionSql">		
+		
+		
+		<if test="bbsId != null and bbsId != '' ">
+			<![CDATA[ 
+			AND	A.BBS_ID = #{bbsId}
+			]]>
+		</if>
+		<if test="query != null and query != '' ">
+			<![CDATA[ 
+			AND ( 
+				A.NTCR_ID LIKE '%' || #{query} || '%'
+				OR A.NTCR_NM LIKE '%' || #{query} || '%'
+				OR A.NTT_CN LIKE '%' || #{query} || '%'
+				OR A.NTT_SJ LIKE '%' || #{query} || '%'
+				OR REGEXP_REPLACE(A.NTT_CN, '<[^>]+>', '') LIKE '%' || #{query} || '%'
+			)
+			]]>
+		</if>	
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.NTT_ID,
+			A.BBS_ID,
+			A.NTT_NO,
+			A.NTT_SJ,
+			REGEXP_REPLACE(A.NTT_CN, '<[^>]+>', '') AS NTT_CN_WITHOUT_HTML,
+			NTT_CN,
+			A.ANSWER_AT,
+			A.PARNTSCTT_NO,
+			A.ANSWER_LC,
+			A.SORT_ORDR,
+			A.RDCNT,
+			A.USE_AT,
+			REPLACE(A.NTCE_BGNDE, 'T', ' ' ) as NTCE_BGNDE,			
+			REPLACE(A.NTCE_ENDDE, 'T', ' ' ) as NTCE_ENDDE,
+			A.NTCR_ID,
+			A.NTCR_NM,
+			A.[PASSWORD] as "PASSWORD",
+			A.ATCH_FILE_ID,			
+			TO_CHAR(A.FRST_REGIST_PNTTM, 'YYYY-MM-DD') as FRST_REGIST_PNTTM ,
+			A.FRST_REGISTER_ID,			
+			TO_CHAR(A.LAST_UPDT_PNTTM, 'YYYY-MM-DD') as LAST_UPDT_PNTTM ,
+			A.LAST_UPDUSR_ID,
+			A.BLOG_ID,
+			B.BBS_NM,
+			A.SECRET_YN,
+			A.CATEGORY,
+			A.TOP_YN,
+			A.NTCR_NICKNAME,
+			A.CLIENT_IP,			
+			REPLACE(A.NTCE_BGNDE, 'T', ' ' ) || '~' || REPLACE(A.NTCE_ENDDE, 'T', ' ' ) as FROMntceBgndeTOntceEndde,			
+			ROW_NUMBER() OVER (PARTITION BY A.BBS_ID ORDER BY A.NTT_ID ASC) RN
+		FROM
+			COMTNBBS A
+			, COMTNBBSMASTER B
+		WHERE
+			A.BBS_ID = B.BBS_ID
+			AND A.USE_AT = 'Y'
+			AND 
+			(
+				 A.SECRET_YN <> 'Y'
+				]]>
+				<if test="esntlId != null and esntlId != ''">
+					<![CDATA[ OR ( A.SECRET_YN = 'Y' AND A.FRST_REGISTER_ID = #{esntlId} )]]> 
+				</if>
+			<![CDATA[
+			)
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="selectCategory" resultType="egovMap">
+	<![CDATA[		
+		SELECT		
+			A.BBS_ID,			
+			B.BBS_NM,
+			COUNT(*) as CNT
+		FROM
+			COMTNBBS A
+			, COMTNBBSMASTER B
+		WHERE
+			A.BBS_ID = B.BBS_ID
+			AND A.USE_AT = 'Y'
+			AND 
+			(
+				 A.SECRET_YN <> 'Y'
+				]]>
+				<if test="esntlId != null and esntlId != ''">
+					<![CDATA[ OR ( A.SECRET_YN = 'Y' AND A.FRST_REGISTER_ID = #{esntlId} )]]> 
+				</if>
+			<![CDATA[
+			)				
+	]]>
+		<include refid="conditionSql"/>
+	<![CDATA[
+		GROUP BY A.BBS_ID, B.BBS_NM
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT				 
+				ROW_NUMBER() OVER (PARTITION BY BBS_ID ORDER BY NTT_ID DESC) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="dummyTotCnt" resultType="int">
+	<![CDATA[
+		SELECT 100 FROM DB_ROOT	
+	]]>
+	</select>
+	
+	
+	
+	
+	
+</mapper>

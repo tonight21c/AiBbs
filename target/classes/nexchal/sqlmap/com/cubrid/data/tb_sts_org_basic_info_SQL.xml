@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="stsOrgBasicInfo">	
+
+	<resultMap id="resultMapObj" type="egovframework.com.adm.sts.org.vo.OrgBasicVO">		
+		
+		<result column="TB_STS_ORG_BASIC_INFO_SQ" property="tbStsOrgBasicInfoSq" />
+		<result column="TB_STS_ORG_SUBMIT_STATUS_M_SQ" property="tbStsOrgSubmitStatusMSq" />
+		<result column="UPT_VER" property="uptVer" />
+		<result column="TEL" property="tel" />
+		<result column="FAX" property="fax" />
+		<result column="ADDRESS_LOCAL" property="addressLocal" />
+		<result column="ADDRESS_ENG" property="addressEng" />
+		<result column="HOMEPAGE_URL" property="homepageUrl" />
+		<result column="CHIEF_NM" property="chiefNm" />
+		<result column="VICE_CHIEF_NM" property="viceChiefNm" />
+		<result column="EDU_SPECIALIST_NM" property="eduSpecialistNm" />
+		
+		<result property="delYn" column="DEL_YN" />
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />		
+		 
+	</resultMap>
+	
+	<sql id="conditionSql">		
+		
+		<if test="tbStsOrgSubmitStatusMSq != null and tbStsOrgSubmitStatusMSq != '' ">
+			<![CDATA[ 
+			AND TB_STS_ORG_SUBMIT_STATUS_M_SQ = #{tbStsOrgSubmitStatusMSq} 
+			]]>
+		</if>		
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_STS_ORG_BASIC_INFO_SQ,
+			TB_STS_ORG_SUBMIT_STATUS_M_SQ,
+			UPT_VER,
+			TEL,
+			FAX,
+			ADDRESS_LOCAL,
+			ADDRESS_ENG,
+			HOMEPAGE_URL,
+			CHIEF_NM,
+			VICE_CHIEF_NM,
+			EDU_SPECIALIST_NM,
+			DEL_YN,
+			FRST_REGISTER_ID,
+			FRST_REGIST_PNTTM,
+			LAST_UPDUSR_ID,
+			LAST_UPDT_PNTTM
+		FROM
+			TB_STS_ORG_BASIC_INFO
+		WHERE
+			1 = 1
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+	]]>
+	</select>
+	
+	
+</mapper>

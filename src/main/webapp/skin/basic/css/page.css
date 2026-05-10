@@ -1,0 +1,57 @@
+@charset "utf-8";
+
+/* ID 중복체크 */
+.POP_DUPID_CONF .pop_inner {width: 380px; max-width:100%;}
+
+.POP_DUPID_CONF .box_1 {text-align: center; padding: 2.6rem; border: 1px solid #dde2e5; border-radius: 10px;}
+.POP_DUPID_CONF .result {margin-top: 20px; padding: 28px 20px; border-radius: 9px; border:1px solid #d0d0d0; }
+.POP_DUPID_CONF .result span {color: #0465be; font-weight: 700;}
+
+.container.main {background: #f2f2f2;}
+
+.P_LOGIN {width: 100%; max-width:560px; margin: 40px auto 0;}
+.P_LOGIN h1 {color: #222; font-size: 48px; font-weight: 500; text-align: center;}
+.P_LOGIN .txt {margin-top: 32px; color: #666; font-size: 20px; text-align: center; line-height: 30px;}
+.loginbox {position: static; margin-top: 55px; padding: 59px 20px; border: 1px solid #dde2e5; border-radius: 25px; box-shadow: 3px 8px 13px #ccc;}
+.loginbox dl + dl {margin-top: 18px;}
+.loginbox dl > * {float: left;}
+.loginbox dl::after {content: ""; display: block; clear: both;}
+.loginbox dt {width: 143px; height: 46px; padding-right: 19px; color: #222; font-size: 16px; font-weight:  300; line-height: 46px; text-align: right;}
+.loginbox input[type=text],
+.loginbox input[type=password] {width: 336px; height: 46px; padding: 0 10px; border-radius: 8px; font-size: 16px; background: transparent;}
+.loginbox input[type=email] {width: 336px; height: 46px; padding: 0 10px; border-radius: 8px; font-size: 16px; background: transparent;}
+.loginbox dd .f_checkbox {margin-left: 20px;}
+.loginbox .bot {padding: 20px 0 0 143px;}
+
+.loginbox > form > div + div{margin-top: 18px;}
+.loginbox > form > div > div {float:left;}
+.loginbox > form > div > div.lb {width:130px; text-align:right; padding-right:20px; font-size: 1.6rem;padding-top:10px;}
+.loginbox > form > div::after{ display: block; content: ""; clear: both;float:none;}
+
+
+.loginbox .btn_a {padding:10px 0; text-align:center;}
+.loginbox .btn_l {padding:10px 0; text-align:left; padding-left:130px}
+.loginbox .btn_a .btn, .loginbox .btn_l .btn {width: 160px; margin-right: 12px; border-radius: 8px; font-size: 18px; font-weight: 500; text-align: center;}
+
+
+.tree_ui {font-size: 15px; font-weight: 300;}
+.tree_ui .top .f_chk_only {margin-right: 5px;}
+.tree_ui .top .f_chk_only,
+.tree_ui .top .f_chk_only::before {width: 13px; height: 13px; vertical-align: -18px;}
+.tree_ui .list {margin-top: 10px; padding-left: 20px;}
+.tree_ui .list li.folder::before {content: ""; display: inline-block; width: 18px; height: 18px; background: url(../images/ico_folder.gif); vertical-align: top;}
+.tree_ui .list li.page::before {content: ""; display: inline-block; width: 18px; height: 18px; background: url(../images/ico_page.gif) no-repeat 3px top; vertical-align: top;}
+.tree_ui .list .f_chk_only {width: 13px; height: 13px; margin-right: 2px; vertical-align: -24px;}
+.tree_ui .list .f_chk_only::before {width: 13px; height: 13px;}
+.tree_ui .list > li {margin-top: 7px;}
+.tree_ui .list > li > ul,
+.tree_ui .list > li > ul > li > ul {margin-top: 5px; padding-left: 20px;}
+.tree_ui .list > li > ul > li + li,
+.tree_ui .list > li > ul > li > ul > li + li {margin-top: 7px;}
+
+
+
+
+/* 화면낭독기 사용자용 */
+#hd_login_msg {position:absolute;top:0;left:0;font-size:0;line-height:0;overflow:hidden}
+.msg_sound_only, .sound_only {display:inline-block !important;position:absolute;top:0;left:0;width:0;height:0;margin:0 !important;padding:0 !important;font-size:0;line-height:0;border:0 !important;overflow:hidden !important}

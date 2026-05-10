@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bbsMasterOptn">
+
+	<resultMap id="resultMapObj" type="nexchal.com.bbs.vo.BbsMasterOptnVO">
+		<result property="bbsId" column="ID" />
+		<result property="bbsNm" column="NM" />
+		<result property="bbsIntrcn" column="INTRCN" />
+		<result property="bbsTyCode" column="TY_CODE" />
+		<result property="bbsAttrbCode" column="ATTRB_CODE" />
+		<result property="replyPosblAt" column="REPLY_POSBL_AT" />
+		<result property="fileAtchPosblAt" column="FILE_ATCH_POSBL_AT" />
+		<result property="atchPosblFileNumber" column="ATCH_POSBL_FILE_NUMBER" />
+		<result property="atchPosblFileSize" column="ATCH_POSBL_FILE_SIZE" />
+		<result property="useAt" column="USE_AT" />
+		<result property="tmplatId" column="TMPLAT_ID" />
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />		
+		<result property="rn" column="RN" />		
+		<result property='commentPoint' column='COMMENT_POINT' />
+		<result property='downloadPoint' column='DOWNLOAD_POINT' />
+		<result property='useCategoryYn' column='USE_CATEGORY_YN' />
+		<result property='useSideviewYn' column='USE_SIDEVIEW_YN' />
+		<result property='useFileContentYn' column='USE_FILE_CONTENT_YN' />
+		<result property='useSecretYn' column='USE_SECRET_YN' />
+		<result property='useDhtmlEditorYn' column='USE_DHTML_EDITOR_YN' />
+		<result property='selectEditor' column='SELECT_EDITOR' />
+		<result property='useRssViewYn' column='USE_RSS_VIEW_YN' />
+		<result property='useLikeYn' column='USE_LIKE_YN' />
+		<result property='useDislikeYn' column='USE_DISLIKE_YN' />
+		<result property='useNameYn' column='USE_NAME_YN' />
+		<result property='useSignatureYn' column='USE_SIGNATURE_YN' />
+		<result property='useIpViewYn' column='USE_IP_VIEW_YN' />
+		<result property='useListViewYn' column='USE_LIST_VIEW_YN' />
+		<result property='useListFileYn' column='USE_LIST_FILE_YN' />
+		<result property='useListContentYn' column='USE_LIST_CONTENT_YN' />
+		<result property='tableWidth' column='TABLE_WIDTH' />
+		<result property='subjectLen' column='SUBJECT_LEN' />
+		<result property='mobileSubjectLen' column='MOBILE_SUBJECT_LEN' />
+		<result property='useNewYn' column='USE_NEW_YN' />
+		<result property='useHotYn' column='USE_HOT_YN' />
+		<result property='imageWidth' column='IMAGE_WIDTH' />
+		<result property='galleryCols' column='GALLERY_COLS' />
+		<result property='galleryWidth' column='GALLERY_WIDTH' />
+		<result property='galleryHeight' column='GALLERY_HEIGHT' />
+		<result property='mobileGalleryWidth' column='MOBILE_GALLERY_WIDTH' />
+		<result property='mobileGalleryHeight' column='MOBILE_GALLERY_HEIGHT' />
+		<result property='replyOrderTy' column='REPLY_ORDER_TY' />
+		<result property='useSearchYn' column='USE_SEARCH_YN' />
+		<result property='printOrder' column='PRINT_ORDER' />
+		<result property='countWrite' column='COUNT_WRITE' />
+		<result property='countComment' column='COUNT_COMMENT' />
+		<result property='writeMin' column='WRITE_MIN' />
+		<result property='writeMax' column='WRITE_MAX' />
+		<result property='commentMin' column='COMMENT_MIN' />
+		<result property='commentMax' column='COMMENT_MAX' />
+		<result property='uploadCount' column='UPLOAD_COUNT' />
+		<result property='useEmailYn' column='USE_EMAIL_YN' />
+		<result property='certMean' column='CERT_MEAN' />
+		<result property='useSnsYn' column='USE_SNS_YN' />
+		<result property='useCaptchaYn' column='USE_CAPTCHA_YN' />
+		<result property='sortField' column='SORT_FIELD' />
+		<result property='notice' column='NOTICE' />
+		<result property='categoryCodeId' column='CATEGORY_CODE_ID' />
+		<result property='contentHead' column='CONTENT_HEAD' />
+		<result property='mobileContentHead' column='MOBILE_CONTENT_HEAD' />
+		<result property='contentTail' column='CONTENT_TAIL' />
+		<result property='mobileContentTail' column='MOBILE_CONTENT_TAIL' />
+		<result property='insertContent' column='INSERT_CONTENT' />
+		<result property='useTopYn' column='USE_TOP_YN' />
+		
+		
+	</resultMap>
+
+	<sql id="conditionSql">
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="bbsNm != null and bbsNm != ''">
+			<![CDATA[
+			AND B.BBS_NM LIKE '%' || #{bbsNm} || '%'
+			]]>
+		</if>
+		
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID LIKE '%' || #{bbsId} || '%'
+			]]>
+		</if>
+				
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.BBS_ID,
+			A.ANSWER_AT,
+			A.STSFDG_AT,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDT_PNTTM,
+			A.FRST_REGISTER_ID,
+			A.LAST_UPDUSR_ID,
+			A.READ_POINT,
+			A.WRITE_POINT,
+			A.COMMENT_POINT,
+			A.DOWNLOAD_POINT,
+			A.USE_CATEGORY_YN,
+			A.USE_SIDEVIEW_YN,
+			A.USE_FILE_CONTENT_YN,
+			A.USE_SECRET_YN,
+			A.USE_DHTML_EDITOR_YN,
+			A.SELECT_EDITOR,
+			A.USE_RSS_VIEW_YN,
+			A.USE_LIKE_YN,
+			A.USE_DISLIKE_YN,
+			A.USE_NAME_YN,
+			A.USE_SIGNATURE_YN,
+			A.USE_IP_VIEW_YN,
+			A.USE_LIST_VIEW_YN,
+			A.USE_LIST_FILE_YN,
+			A.USE_LIST_CONTENT_YN,
+			A.TABLE_WIDTH,
+			A.SUBJECT_LEN,
+			A.MOBILE_SUBJECT_LEN,
+			A.USE_NEW_YN,
+			A.USE_HOT_YN,
+			A.IMAGE_WIDTH,
+			A.GALLERY_COLS,
+			A.GALLERY_WIDTH,
+			A.GALLERY_HEIGHT,
+			A.MOBILE_GALLERY_WIDTH,
+			A.MOBILE_GALLERY_HEIGHT,
+			A.REPLY_ORDER_TY,
+			A.USE_SEARCH_YN,
+			A.PRINT_ORDER,
+			A.COUNT_WRITE,
+			A.COUNT_COMMENT,
+			A.WRITE_MIN,
+			A.WRITE_MAX,
+			A.COMMENT_MIN,
+			A.COMMENT_MAX,
+			A.UPLOAD_COUNT,
+			A.USE_EMAIL_YN,
+			A.CERT_MEAN,
+			A.USE_SNS_YN,
+			A.USE_CAPTCHA_YN,
+			A.SORT_FIELD,
+			A.NOTICE,
+			A.CATEGORY_CODE_ID,
+			A.CONTENT_HEAD,
+			A.MOBILE_CONTENT_HEAD,
+			A.CONTENT_TAIL,
+			A.MOBILE_CONTENT_TAIL,
+			A.INSERT_CONTENT,
+			B.BBS_NM,
+			A.USE_TOP_YN,
+			ROW_NUMBER() OVER(ORDER BY A.FRST_REGIST_PNTTM asc) RN
+		FROM
+			COMTNBBSMASTEROPTN A,
+			COMTNBBSMASTER B
+		WHERE
+			A.BBS_ID = B.BBS_ID ]]>		
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />
+		<![CDATA[
+		ORDER BY
+			BBS_ID ASC
+	]]>
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY FRST_REGIST_PNTTM DESC ) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<![CDATA[ AND A.BBS_ID = #{bbsId} ]]>
+	</select>
+	
+	
+</mapper>

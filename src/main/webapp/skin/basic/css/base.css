@@ -1,0 +1,177 @@
+@charset "utf-8";
+
+/* Web Font */
+@font-face {font-family: 'Noto Sans KR';font-style: normal;font-weight: 300;
+    src: url(../fonts/NotoSansKR-Light.woff2) format('woff2'),
+    url(../fonts/NotoSansKR-Light.woff) format('woff'),
+    url(../fonts/NotoSansKR-Light.otf) format('opentype');} 
+    
+@font-face {font-family: 'Noto Sans KR';font-style: normal;font-weight: 400;
+	src: url(../fonts/NotoSansKR-Regular.woff2) format('woff2'),
+    url(../fonts/NotoSansKR-Regular.woff) format('woff'),
+    url(../fonts/NotoSansKR-Regular.otf) format('opentype');} 
+    
+@font-face {font-family: 'Noto Sans KR';font-style: normal;font-weight: 500;
+    src: url(../fonts/NotoSansKR-Medium.woff2) format('woff2'),
+    url(../fonts/NotoSansKR-Medium.woff) format('woff'),
+    url(../fonts/NotoSansKR-Medium.otf) format('opentype');} 
+    
+@font-face {font-family: 'Noto Sans KR';font-style: normal;font-weight: 700;
+    src: url(../fonts/NotoSansKR-Bold.woff2) format('woff2'),
+    url(../fonts/NotoSansKR-Bold.woff) format('woff'),
+    url(../fonts/NotoSansKR-Bold.otf) format('opentype');}
+
+/* Reset style */
+* {word-break: keep-all; word-wrap: break-word; box-sizing: border-box; -webkit-box-sizing: border-box;}
+
+html{overflow-y: scroll; font-size:10px; margin: 0; padding: 0; font-family:"Noto Sans KR", "Arial", sans-serif;}
+body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, header, footer, section, article,
+blockquote, pre, a, abbr, acronym, address, big, cite, code, del, em, font, img, ins, q, s, small, strike, strong, sub, sup,
+dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, thead, tbody, tfoot, tr, th, td, input, button {
+    margin: 0; padding: 0; font-family:"Noto Sans KR", "Arial", sans-serif; background:transparent;
+}
+
+/*  */ 
+
+
+
+blockquote, button, fieldset, iframe {border: 0;}
+cite, em, u, address, i {font-style: normal; font-family:"Noto Sans KR", "Arial", sans-serif;}
+img {border: 0; vertical-align: top;}
+hr, legend {position: absolute; left: -9999px; top: -9999px;}
+caption {text-indent: -9999px; font-size: 0;}
+li {list-style: none;}
+table {width: 100%; table-layout: fixed; border-collapse: collapse;}
+a{ cursor:pointer; color:#333; border:1px solid transparent;}
+a:link, a:visited, a:hover, a:active {text-decoration: none; color:#333}
+
+input, select, textarea, button, pre{outline :0; border:0;font-family:"Noto Sans KR", "Arial", sans-serif;}
+input[type="submit"], input[type="button"], input[type="reset"], button{cursor:pointer}
+pre{white-space: pre-wrap;}
+
+input[type="text"] {color:#444444;}
+textarea {background-color:transparent; border:1px solid #e0e0e0}
+button:focus{ border:1px solid transparent;}
+
+/* Blind 숨김처리 */
+.blind {position: absolute; left: -9999px; top: -9999px;}
+.skip {position: absolute; left: -9999px; top: -9999px;}
+
+body {font-family: 'Noto Sans KR', sans-serif; font-size: 16px;}
+button, textarea {font-family: 'Noto Sans KR', sans-serif;}
+button {cursor: pointer; border-radius:5px; padding:0.8em; background-color:#e9e9e9; border:1px solid transparent;}
+.pointer {cursor:pointer;}
+
+body.fixed {position:fixed;}
+
+div.clearboth{clear:both;float:none;}
+
+.fLeft {float:left;}
+.fRight {float:right;}
+/* 정렬 */
+.al_c {text-align: center !important;}
+.al_r {text-align: right !important;}
+.al_l {text-align: left !important;}
+
+.vat {vertical-align: top;}
+.vam {vertical-align: middle;}
+.vab {vertical-align: bottom;}
+
+.bold{font-weight: 700;}
+.hidden{display:none;}
+
+/* 가로길이 */
+.w_full {width: 100% !important;}
+.w_half {width: 50% !important;}
+.w_quarter {width: 25% !important;}
+.w_20 {width: 20px !important;}
+.w_50 {width: 50px !important;}
+.w_70 {width: 70px !important;}
+.w_80 {width: 80px !important;}
+.w_90 {width: 90px !important;}
+.w_100 {width: 100px !important;}
+.w_130 {width: 130px !important;}
+.w_150 {width: 150px !important;}
+.w_200 {width: 200px !important;}
+.w_250 {width: 250px !important;}
+.w_300 {width: 300px !important;}
+.w_350 {width: 350px !important;}
+.w_500 {width: 500px !important;}
+.w_600 {width: 600px !important;}
+
+
+
+.h_30 {height: 30px !important;}
+.h_80 {height: 80px !important;}
+.h_200 {height: 200px !important;}
+.h_400 {height: 400px !important;}
+
+.plr20 {padding:0 20px;}
+
+/* 여백 */
+.mt0 {margin-top: 0 !important;}
+.mt10 {margin-top: 10px !important;}
+.mt15 {margin-top: 10px !important;}
+
+.mt25 {margin-top: 25px !important;}
+.mt40 {margin-top: 40px !important;}
+.pb10 {padding-bottom: 10px !important;}
+.mr5 {margin-right: 5px !important;}
+.mr10 {margin-right: 10px !important;}
+.mr15 {margin-right: 15px !important;}
+.mr20 {margin-right: 20px !important;}
+.mr30 {margin-right: 30px !important;}
+.ml5 {margin-left: 5px !important;}
+.ml10 {margin-left: 10px !important;}
+.ml15 {margin-left: 15px !important;}
+.ml20 {margin-left: 20px !important;}
+.mb30 {margin-bottom: 30px !important;}
+.mb20{margin-bottom: 20px !important;}
+.mt20{margin-top: 20px !important;}
+.mt30{margin-top: 30px !important;}
+.mt50{margin-top: 50px !important;}
+
+
+.pt20 {padding-top: 20px !important;}
+
+/* 대화상자 디자인 */
+dialog{ border:5px solid #d0d0d0; padding: 2em; border-radius: 1em }
+
+.br100{border-radius: 100px !important;}
+.br50{border-radius: 50px !important;}
+
+.br5{border-radius: 5px !important;}
+.br2{border-radius: 2px !important;}
+
+.font-black{color:#333333;}
+.font-white{color:#e8e8e8;}
+.font-red{color:#e74c3c;}
+.font-gray{color:#dde2e5;}
+
+.border-white{border:1px solid #e8e8e8;}
+.border-color-red{border:1px solid #e74c3c;}
+.border-color-gray{border:1px solid #dde2e5}
+
+.bg-blue{ background: #169bd5;}
+.bg-skyblue {background:#daedf5;}
+.bg-red{background: #e74c3c}
+
+.h_underline:hover { text-decoration: underline; }
+
+
+/* Form */
+/* for IE10 */
+input::placeholder {color: #aaa; opacity: 1; /* 파이어폭스에서 뿌옇게 나오는 현상을 방지하기 위한 css */}
+input::-webkit-input-placeholder {color: #aaa;}
+/* IE */
+input:-ms-input-placeholder {color: #aaa;}
+input[type=text]::-ms-clear {display:none;}
+/* Firefox */
+input:-mos-input-placeholder {color: #aaa;}
+
+select {-moz-appearance:none; /* Firefox */
+  -webkit-appearance:none; /* Safari and Chrome */
+    -webkit-border-radius: 0;
+    appearance:none;}
+select::-ms-expand {display:none;}
+.line-through {  text-decoration: line-through;}

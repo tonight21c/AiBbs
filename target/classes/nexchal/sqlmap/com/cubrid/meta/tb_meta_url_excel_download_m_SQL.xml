@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="excelDownload">
+
+	<resultMap id="resultMapObj" type="nexchal.com.excel.vo.ExcelDownload">
+		<result property="tbMetaUrlExcelDownloadMSq" column="TB_META_URL_EXCEL_DOWNLOAD_M_SQ" />
+		<result property="fileName" column="FILE_NAME" />
+		<result property="addTimestampYn" column="ADD_TIMESTAMP_YN" />
+		<result property="delYn" column="DEL_YN" />
+		<result property="progrmFileNm" column="PROGRM_FILE_NM" />		
+		<result property="rn" column="RN" />
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_META_URL_EXCEL_DOWNLOAD_M_SQ,
+			FILE_NAME,
+			ADD_TIMESTAMP_YN,
+			A.DEL_YN,
+			A.PROGRM_FILE_NM,
+			B.URL,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_EXCEL_DOWNLOAD_M_SQ asc) as RN
+		FROM
+			TB_META_URL_EXCEL_DOWNLOAD_M A
+			, COMTNPROGRMLIST B
+		WHERE
+			A.progrm_file_nm = B.progrm_file_nm AND A.DEL_YN <> 'Y' ]]>
+		<include refid="conditionSql" />
+	<![CDATA[
+			
+	]]>
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_EXCEL_DOWNLOAD_M_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+
+	</select>
+	
+	
+	
+</mapper>

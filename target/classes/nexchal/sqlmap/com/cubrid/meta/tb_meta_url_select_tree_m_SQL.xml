@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="selectTree">
+	
+	
+	<resultMap id="resultMapObj" type="nexchal.com.mvc.meta.vo.SelectTree">
+		<result property="tbMetaUrlSelectTreeMSq" column="TB_META_URL_SELECT_TREE_M_SQ" />
+		<result property="progrmFileNm" column="PROGRM_FILE_NM" />
+		<result property="modelMapKey" column="MODEL_MAP_KEY" />		
+		<result property="paginationUiObjName" column="PAGINATION_UI_OBJ_NAME" />		
+		<result property="url" column="URL" />
+	</resultMap>
+	
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND url LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="modelMapKey != null and modelMapKey != ''">
+			<![CDATA[
+			AND MODEL_MAP_KEY LIKE '%' || #{modelMapKey} || '%'
+			]]>
+		</if>		
+	</sql>
+	
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_META_URL_SELECT_TREE_M_SQ,
+			A.PROGRM_FILE_NM,
+			MODEL_MAP_KEY,
+			PAGINATION_UI_OBJ_NAME,
+			B.URL,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SELECT_TREE_M_SQ asc) as RN
+		FROM
+			TB_META_URL_SELECT_TREE_M A
+			, COMTNPROGRMLIST B
+		WHERE
+			A.progrm_file_nm = B.progrm_file_nm AND A.DEL_YN <> 'Y' ]]>	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SELECT_TREE_M_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>
+
+	</select>
+	
+	
+</mapper>

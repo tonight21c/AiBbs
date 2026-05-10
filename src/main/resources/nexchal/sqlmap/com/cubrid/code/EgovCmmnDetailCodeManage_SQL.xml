@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CmmnDetailCodeManageDAO">
+
+	<sql id="conditionSql">		
+		
+		<if test="clCodeNm != null and clCodeNm != '' ">
+			<![CDATA[			
+			AND B.CL_CODE_NM LIKE '%' || #{clCodeNm} || '%'
+			]]>
+		</if>
+		
+		<if test="codeIdNm != null and codeIdNm != '' ">
+			<![CDATA[ 
+			AND ( 
+				B.CODE_ID_NM LIKE '%' || #{codeIdNm} || '%'
+				OR A.CODE_ID LIKE '%' || #{codeIdNm} || '%'
+			)
+			]]>
+		</if>
+		
+		<if test="codeId != null and codeId != '' ">
+			<![CDATA[ 
+			AND A.CODE_ID = #{codeId}
+			]]>
+		</if>
+		
+		<if test="codeIdDc != null and codeIdDc != '' ">
+			<![CDATA[ 
+			AND A.CODE_ID_DC LIKE '%' || #{codeIdDc} || '%' 
+			]]>
+		</if>	
+		
+		<if test="code != null and code != '' ">
+			<![CDATA[ 
+			AND A.CODE LIKE '%' || #{code} || '%' 
+			]]>
+		</if>	
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT  
+			A.CODE_ID
+			, B.CODE_ID_NM
+			, A.CODE
+			, A.CODE_NM 
+			, A.USE_AT 
+			, A.CODE_DC
+			, A.CODE_ORDR
+			, A.LAST_UPDT_PNTTM
+			, ROW_NUMBER() OVER(ORDER BY A.LAST_UPDT_PNTTM asc) RN
+		FROM  
+			COMTCCMMNDETAILCODE A
+		    , COMTCCMMNCODE       B
+		WHERE 	
+			B.USE_AT  = 'Y'
+			AND  A.CODE_ID = B.CODE_ID
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+			
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY LAST_UPDT_PNTTM desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY LAST_UPDT_PNTTM desc) pagingRn,
+			TB.* 
+		FROM 
+		(
+	]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		) TB				
+	]]>
+	</select>
+
+</mapper>

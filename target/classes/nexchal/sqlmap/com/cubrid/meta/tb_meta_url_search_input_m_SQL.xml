@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="searchInput">	
+
+	
+	<sql id="conditionSql">		
+		
+		<if test="url != null and url != '' ">
+			<![CDATA[ 
+			AND url = #{url}
+			]]>
+		</if>
+		
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			AND url like '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="title != null and title != '' ">
+			<![CDATA[ 
+			AND TITLE like '%' || #{title} || '%'
+			]]>
+		</if>
+		
+		<if test="inputName != null and inputName != '' ">
+			<![CDATA[ 
+			AND INPUT_NAME like '%' || #{inputName} || '%'
+			]]>
+		</if>
+		
+		<if test="inputLabel != null and inputLabel != '' ">
+			<![CDATA[ 
+			AND INPUT_LABEL like '%' || #{inputLabel} || '%'
+			]]>
+		</if>
+		
+		<if test="searchFrmName != null and searchFrmName != '' ">
+			<![CDATA[ 
+			AND SEARCH_FRM_NAME like '%' || #{searchFrmName} || '%'
+			]]>
+		</if>
+		
+		<if test="inputType != null and inputType != '' ">
+			<![CDATA[ 
+			AND INPUT_TYPE like '%' || #{inputType} || '%'
+			]]>
+		</if>		
+		
+		
+		<if test="tbMetaUrlSearchFrmMSq != null and tbMetaUrlSearchFrmMSq != '' ">
+			<![CDATA[ 
+			AND A.TB_META_URL_SEARCH_FRM_M_SQ = #{tbMetaUrlSearchFrmMSq}
+			]]>
+		</if>
+		
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[	
+		SELECT
+			A.TB_META_URL_SEARCH_INPUT_M_SQ,
+			A.TITLE,
+			A.INPUT_NAME,
+			A.INPUT_TYPE,
+			A.CODE_ID,
+			A.UPPER_INPUT_NAME,
+			A.UPPER_COLUMN_VALUE,
+			A.MAX_VALUE,
+			A.MIN_VALUE,
+			A.INPUT_LABEL,
+			A.INPUT_CLASS,
+			A.INPUT_STYLE,
+			A.DEFAULT_VALUE,
+			A.DEFAULT_VALUE_DISTANCE,
+			A.INPUT_ORD,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.TB_META_URL_SEARCH_FRM_M_SQ,
+			C.URL,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SEARCH_INPUT_M_SQ asc) RN
+		FROM
+			TB_META_URL_SEARCH_INPUT_M A,
+			TB_META_URL_SEARCH_FRM_M B,
+			COMTNPROGRMLIST C
+		WHERE
+			A.DEL_YN <> 'Y' 
+			AND A.TB_META_URL_SEARCH_FRM_M_SQ = B.TB_META_URL_SEARCH_FRM_M_SQ
+			AND B.PROGRM_FILE_NM = C.PROGRM_FILE_NM ]]>
+		<include refid="conditionSql"/>
+	<![CDATA[
+		
+	]]>
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+		<include refid="selectSql"></include>
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_META_URL_SEARCH_INPUT_M_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>				
+	
+	</select>
+	
+	
+	
+	
+	
+</mapper>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="viewSkin">
+	
+	<sql id="conditionSql">
+		<if test="tbMetaUrlViewSkinMSq != null and tbMetaUrlViewSkinMSq != ''">
+			<![CDATA[
+			AND TB_META_URL_VIEW_GROUP_M_SQ = #{tbMetaUrlViewSkinMSq}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="skinNm != null and skinNm != ''">
+			<![CDATA[
+			AND SKIN_NM LIKE '%' || #{skinNm} || '%'
+			]]>
+		</if>	
+		
+		<if test="skinJspPath != null and skinJspPath != ''">
+			<![CDATA[
+			AND SKIN_JSP_PATH LIKE '%' || #{skinJspPath} || '%'
+			]]>
+		</if>				
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[		
+	SELECT
+		TB_META_URL_VIEW_SKIN_M_SQ
+		, SKIN_NM
+		, SKIN_JSP_PATH
+		, FRST_REGISTER_ID
+		, FRST_REGIST_PNTTM
+		, LAST_UPDUSR_ID
+		, LAST_UPDT_PNTTM
+		, ROW_NUMBER() OVER(ORDER BY TB_META_URL_VIEW_SKIN_M_SQ asc) RN
+	FROM 
+		TB_META_URL_VIEW_SKIN_M
+	 ]]>
+		
+	</sql>
+	
+	<select id="select" resultType="string">
+		<![CDATA[ SELECT		
+			*
+		FROM
+		( ]]>
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+		<![CDATA[ ) ]]>
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_VIEW_SKIN_M_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql" />	
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	</select>
+	
+</mapper>

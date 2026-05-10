@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="tblStudyQuestion">
+
+	<resultMap id="resultMapObj"
+		type="egovframework.com.study.vo.StudyQuestionVO">
+
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="delYn" column="DEL_YN" />
+		<result property="rn" column="RN" />
+		
+		
+		<result property="tbStudySubjectMSq" column="TB_STUDY_SUBJECT_M_SQ" />
+		<result property="subjectNm" column="SUBJECT_NM" />
+		<result property="day1StudyYn" column="DAY1_STUDY_YN" /> 
+		<result property="day2StudyYn" column="DAY2_STUDY_YN" />
+		<result property="day3StudyYn" column="DAY3_STUDY_YN" /> 
+		<result property="finishYn" column="FINISH_YN" />
+		<result property="unknownYn" column="UNKNOWN_YN" />
+		
+		
+		<result property="tbStudyQuestionMSq" column="TB_STUDY_QUESTION_M_SQ" />
+		<result property="correctAnswer" column="CORRECT_ANSWER" />
+		<result property="correctAnswerSum" column="CORRECT_ANSWER_SUM" />
+		<result property="questionTxt" column="QUESTION_TXT" />
+		<result property="userAnswer" column="USER_ANSWER" />
+		
+		
+
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="tbStudySubjectMSq != null and tbStudySubjectMSq != ''">
+			<![CDATA[
+			AND A.TB_STUDY_SUBJECT_M_SQ = #{tbStudySubjectMSq}
+			]]>
+		</if>
+		
+		<if test="day1StudyYn != null and day1StudyYn != '' ">
+			<![CDATA[
+			AND A.DAY1_STUDY_YN = #{day1StudyYn}
+			]]>
+		</if>
+		<if test="day2StudyYn != null and day2StudyYn != '' ">
+			<![CDATA[
+			AND A.DAY2_STUDY_YN = #{day2StudyYn}
+			]]>
+		</if>
+		<if test="day3StudyYn != null and day3StudyYn != '' ">
+			<![CDATA[
+			AND A.DAY3_STUDY_YN = #{day3StudyYn}
+			]]>
+		</if>		
+		
+		<if test="finishYn != null and finishYn != '' ">
+			<![CDATA[
+			AND A.FINISH_YN = #{finishYn}
+			]]>
+		</if>
+		
+		<if test="unknownYn != null and unknownYn != '' ">
+			<![CDATA[
+			AND A.UNKNOWN_YN = #{unknownYn}
+			]]>
+		</if>
+	</sql>
+
+	<sql id="searchConditionSql">
+		<include refid="conditionSql" />
+
+		<if test="questionTxt != null and questionTxt != ''">
+			<![CDATA[
+			AND lower(trim(QUESTION_TXT)) LIKE '%' || lower(trim(#{questionTxt})) || '%'
+			]]>
+		</if>
+		
+		
+		
+		<if test="noSubjectYn != null and noSubjectYn != '' ">
+			<![CDATA[
+			AND ( SUBJECT_NM IS NULL OR TRIM(SUBJECT_NM) = '' )
+			]]>
+		</if>
+		
+		<if test="subjectNm != null and subjectNm != ''">
+			<![CDATA[
+			AND lower(trim(SUBJECT_NM)) LIKE '%' || lower(trim(#{subjectNm})) || '%'
+			]]>
+		</if>
+		
+		<if test="correctAnswer != null and correctAnswer != ''">
+			<![CDATA[
+			AND lower(trim(CORRECT_ANSWER)) LIKE '%' || lower(trim(#{correctAnswer})) || '%'
+			]]>
+		</if>
+		
+		
+		
+		<if test="startNum != null and startNum != ''">
+			<![CDATA[
+			AND A.TB_STUDY_QUESTION_M_SQ >= #{startNum}
+			]]>
+		</if>
+		
+		<if test="endNum != null and endNum != ''">
+			<![CDATA[
+			AND A.TB_STUDY_QUESTION_M_SQ <= #{endNum}
+			]]>
+		</if>
+		
+		
+		
+
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[
+		SELECT 
+			A.TB_STUDY_SUBJECT_M_SQ
+			, B.SUBJECT_NM
+			, A.QUESTION_TXT
+			, A.FRST_REGISTER_ID
+			, A.FRST_REGIST_PNTTM
+			, A.LAST_UPDUSR_ID
+			, A.LAST_UPDT_PNTTM
+			, A.DEL_YN
+			, A.TB_STUDY_QUESTION_M_SQ
+			, A.CORRECT_ANSWER
+			, A.CORRECT_ANSWER_SUM
+			, A.FINISH_YN
+			, A.DAY1_STUDY_YN
+			, A.DAY2_STUDY_YN
+			, A.DAY3_STUDY_YN
+			, A.UNKNOWN_YN
+			, USER_ANSWER
+			, QUESTION_PRIORITY
+			, ROW_NUMBER() OVER(ORDER BY A.TB_STUDY_QUESTION_M_SQ asc) as RN
+		FROM TB_STUDY_QUESTION_M A,
+			TB_STUDY_SUBJECT_M B
+		WHERE A.TB_STUDY_SUBJECT_M_SQ = B.TB_STUDY_SUBJECT_M_SQ(+) AND A.DEL_YN <> 'Y'
+	]]>
+
+	</sql>
+	
+	<sql id="selectSqlForPriority">
+	<![CDATA[
+		SELECT 
+			A.TB_STUDY_SUBJECT_M_SQ
+			, B.SUBJECT_NM
+			, A.QUESTION_TXT
+			, A.FRST_REGISTER_ID
+			, A.FRST_REGIST_PNTTM
+			, A.LAST_UPDUSR_ID
+			, A.LAST_UPDT_PNTTM
+			, A.DEL_YN
+			, A.TB_STUDY_QUESTION_M_SQ
+			, A.CORRECT_ANSWER
+			, A.CORRECT_ANSWER_SUM
+			, A.FINISH_YN
+			, A.DAY1_STUDY_YN
+			, A.DAY2_STUDY_YN
+			, A.DAY3_STUDY_YN
+			, A.UNKNOWN_YN
+			, USER_ANSWER
+			, QUESTION_PRIORITY
+			, ROW_NUMBER() OVER(ORDER BY A.QUESTION_PRIORITY,  
+			A.TB_STUDY_QUESTION_M_SQ asc) as RN
+		FROM TB_STUDY_QUESTION_M A,
+			TB_STUDY_SUBJECT_M B
+		WHERE A.TB_STUDY_SUBJECT_M_SQ = B.TB_STUDY_SUBJECT_M_SQ(+) AND A.DEL_YN <> 'Y'
+	]]>
+
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSqlForPriority"></include>
+		<include refid="conditionSql" />
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_STUDY_QUESTION_M_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+
+</mapper>

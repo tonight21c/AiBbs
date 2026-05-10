@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="atchField">	
+
+
+	<resultMap id="resultMapObj" type="nexchal.com.mvc.meta.vo.AtchFieldVO">
+		
+		<result column="TB_META_ATCH_FIELD_M_SQ" property="tbMetaAtchFieldMSq" />
+		<result column="ATCH_FIELD_PREFIX" property="atchFieldPrefix" />
+		<result column="TB_META_URL_TBL_CUD_D_SQ" property="tbMetaUrlTblCudDSq" />
+		<result column="FRST_REGISTER_ID" property="frstRegisterId" />
+		<result column="FRST_REGIST_PNTTM" property="frstRegistPnttm" />
+		<result column="LAST_UPDUSR_ID" property="lastUpdusrId" />
+		<result column="LAST_UPDT_PNTTM" property="lastUpdtPnttm" />
+		<result column="DEL_YN" property="delYn" />
+		<result column="URL" property="url" />
+		<result column="COLUMN_NAME" property="columnName" />
+		<result column="TABLE_NAME" property="tableName" />
+		<result column="CUD_GB" property="cudGb" />
+		<result column="INPUT_NAME" property="inputName" />
+		<result column="STORE_PATH" property="storePath" />
+		<result column="FILE_NAME_PRE" property="fileNamePre" />
+		
+	</resultMap>
+
+	
+	<sql id="conditionSql">		
+		
+		<if test="url != null and url != '' ">
+			<![CDATA[ 
+			AND URL = #{url}
+			]]>
+		</if>
+		
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			AND URL LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="atchFieldPrefix != null and atchFieldPrefix != '' ">
+			<![CDATA[ 
+			AND ATCH_FIELD_PREFIX LIKE '%' || #{atchFieldPrefix} || '%'
+			]]>
+		</if>
+		
+		<if test="tableName != null and tableName != ''">
+			<![CDATA[
+			AND TABLE_NAME like '%' || #{tableName} || '%'
+			]]>
+		</if>
+		<if test="columnName != null and columnName != ''">
+			<![CDATA[
+			AND COLUMN_NAME like '%' || #{columnName} || '%'
+			]]>
+		</if>
+		
+		<if test="inputName != null and inputName != ''">
+			<![CDATA[
+			AND INPUT_NAME like '%' || #{inputName} || '%'
+			]]>
+		</if>
+		
+		
+		
+		
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[	
+		SELECT
+			*,
+			ROW_NUMBER() OVER(ORDER BY TB_META_ATCH_FIELD_M_SQ asc) RN
+		FROM
+		(		
+			SELECT
+				A.TB_META_ATCH_FIELD_M_SQ,
+				A.ATCH_FIELD_PREFIX,
+				A.TB_META_URL_TBL_CUD_D_SQ,
+				A.FRST_REGISTER_ID,
+				A.FRST_REGIST_PNTTM,
+				A.LAST_UPDUSR_ID,
+				A.LAST_UPDT_PNTTM,
+				A.DEL_YN,
+				D.URL,
+				B.COLUMN_NAME,
+				C.TABLE_NAME,
+				C.CUD_GB,
+				B.INPUT_NAME,
+				STORE_PATH,
+				FILE_NAME_PRE
+			FROM
+				TB_META_ATCH_FIELD_M A		
+				, TB_META_URL_TBL_CUD_D B
+				, TB_META_URL_TBL_CUD_M C
+				, COMTNPROGRMLIST D
+			WHERE
+				A.DEL_YN <> 'Y' 
+				AND A.TB_META_URL_TBL_CUD_D_SQ = B.TB_META_URL_TBL_CUD_D_SQ
+				AND B.TB_META_URL_TBL_CUD_M_SQ = C.TB_META_URL_TBL_CUD_M_SQ
+				AND C.PROGRM_FILE_NM = D.PROGRM_FILE_NM
+		)
+		WHERE 1=1
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+		WHERE DEL_YN <> 'Y'
+	]]>
+	<include refid="conditionSql"/>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_META_ATCH_FIELD_M_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_ATCH_FIELD_M_SQ desc) pagingRn,
+			TB.* 
+		FROM 
+		(
+	]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		) TB				
+	]]>
+	</select>
+	
+	
+	
+	
+</mapper>

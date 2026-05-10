@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="fileDetail">	
+
+	
+	<sql id="conditionSql">		
+		
+		<if test="url != null and url != '' ">
+			<![CDATA[ 
+			AND URL = #{url}
+			]]>
+		</if>
+		
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			AND URL LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="btnMName != null and btnMName != '' ">
+			<![CDATA[ 
+			AND BTN_M_NAME LIKE '%' || #{btnMName} || '%'
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlBtnMSq != null and tbMetaUrlBtnMSq != '' ">
+			<![CDATA[ 
+			AND A.TB_META_URL_BTN_M_SQ = #{tbMetaUrlBtnMSq}
+			]]>
+		</if>
+		
+		<if test="clickHndlrMethod != null and clickHndlrMethod != '' ">
+			<![CDATA[ 
+			AND A.CLICK_HNDLR_METHOD LIKE '%' ||  #{clickHndlrMethod} || '%'
+			]]>
+		</if>
+		
+		
+		
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.ATCH_FILE_ID,
+			A.FILE_SN,
+			A.FILE_STRE_COURS,
+			A.STRE_FILE_NM,
+			A.ORIGNL_FILE_NM,
+			A.FILE_EXTSN,
+			A.FILE_CN,
+			A.FILE_SIZE,
+			B.CREAT_DT,
+			ROW_NUMBER() OVER(ORDER BY B.CREAT_DT) RN
+		FROM
+			COMTNFILEDETAIL A		
+			LEFT JOIN  COMTNFILE B
+			ON A.ATCH_FILE_ID = B.ATCH_FILE_ID
+		WHERE			
+			B.USE_AT = 'Y'
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY CREAT_DT desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY CREAT_DT desc) pagingRn,
+			TB.* 
+		FROM 
+		(
+	]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		) TB				
+	]]>
+	</select>
+	
+	
+	
+	
+</mapper>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="roleInfo">	
+
+	
+	<sql id="conditionSql">
+		<if test="roleCode != null and roleCode != '' ">
+			<![CDATA[ 
+			AND ROLE_CODE LIKE '%' || #{roleCode} || '%'
+			]]>
+		</if>
+		
+		<if test="roleNm != null and roleNm != '' ">
+			<![CDATA[
+			AND ROLE_NM LIKE '%' || #{roleNm} || '%' 
+			 ]]>
+		</if>
+		
+		<if test="roleDc != null and roleDc != '' ">
+			<![CDATA[ 
+			AND ROLE_DC LIKE '%' || #{roleDc} || '%'
+			]]>
+		</if>
+		
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			AND ROLE_TY LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="authorCode != null and authorCode != '' ">
+			<![CDATA[ 
+			AND ROLE_CODE NOT IN
+			(
+				SELECT ROLE_CODE FROM COMTNAUTHORROLERELATE C WHERE C.AUTHOR_CODE = #{authorCode}
+			) 
+			]]>
+		</if>			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		 SELECT 
+		 	A.ROLE_CODE, 
+            A.ROLE_NM, 
+            A.ROLE_PTTRN, 
+            A.ROLE_DC, 
+            A.ROLE_TY,
+            B.CODE_NM AS ROLE_TY_NM,  
+            A.ROLE_SORT, 
+            A.ROLE_CREAT_DE,
+            #{authorCode} as authorCode ,
+            ROW_NUMBER() OVER(ORDER BY ROLE_CREAT_DE asc) RN
+		FROM 
+			COMTNROLEINFO A,
+			(
+				SELECT * 
+                 FROM COMTCCMMNDETAILCODE 
+                WHERE CODE_ID = 'COM029' 
+                  AND CODE = ROLE_TY
+			) B
+        WHERE A.ROLE_TY = B.CODE
+        
+        ]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+		ORDER BY
+			ORDER_NO DESC
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY ROLE_CREAT_DE desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+		<include refid="selectSql"></include>
+	</select>
+	
+	
+	
+</mapper>

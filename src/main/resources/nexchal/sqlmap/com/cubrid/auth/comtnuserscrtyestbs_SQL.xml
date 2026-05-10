@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="userScrtyEstbs">	
+
+	<resultMap id="resultMapObj" type="nexchal.com.auth.vo.GroupVO">
+		<result column="GROUP_ID" property="groupId" />
+		<result column="GROUP_NM" property="groupNm" />
+		<result column="GROUP_CREAT_DE" property="groupCreatDe" />
+		<result column="GROUP_DC" property="groupDc" />		
+	</resultMap>
+	
+	<sql id="conditionSql">
+		<if test="userId != null and userId != ''">
+			<![CDATA[
+			AND A.USER_ID = #{userId}
+			]]>
+		</if>
+		
+		<if test="esntlId != null and esntlId != ''">
+			<![CDATA[
+			AND A.ESNTL_ID = #{esntlId}
+			]]>
+		</if>
+		
+		<if test="authorCode != null and authorCode != ''">
+			<![CDATA[
+			AND A.AUTHOR_CODE = #{authorCode}
+			]]>
+		</if>
+		
+		<if test="scrtyEstbsSq != null and scrtyEstbsSq != ''">
+			<![CDATA[
+			AND SCRTY_ESTBS_SQ = #{scrtyEstbsSq}
+			]]>
+		</if>
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="userId != null and userId != ''">
+			<![CDATA[
+			AND ( lower(trim(A.USER_ID)) LIKE '%' || lower(trim(#{userId})) || '%' OR B.USER_NM LIKE '%' || lower(trim(#{userId})) || '%' ) 
+			]]>
+		</if>
+		
+		<if test="authorCode != null and authorCode != ''">
+			<![CDATA[
+			AND ( A.AUTHOR_CODE LIKE '%' || #{authorCode} || '%' OR C.AUTHOR_NM LIKE '%' || #{authorCode} || '%' )
+			]]>
+		</if>
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[	
+	
+		SELECT
+			SCRTY_ESTBS_SQ,
+			B.USER_ID,
+			A.ESNTL_ID,
+			B.USER_NM,
+			A.AUTHOR_CODE,
+			C.AUTHOR_NM,
+			ROW_NUMBER() OVER(ORDER BY SCRTY_ESTBS_SQ asc) as RN
+		FROM
+			COMTNUSERSCRTYESTBS A
+			,  TB_COM_USER B
+			,  COMTNAUTHORINFO C
+		WHERE 
+		A.ESNTL_ID = B.ESNTL_ID
+		AND A.AUTHOR_CODE = C.AUTHOR_CODE		
+		
+	]]>
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY SCRTY_ESTBS_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>	
+	
+	</select>
+	
+	
+	
+	<sql id="selectUserSql">
+	<![CDATA[
+		SELECT
+			USER_ID,
+			ORGNZT_ID,
+			USER_NM,			
+			EMPL_NO,
+			ESNTL_ID,
+			SEXDSTN_CODE,
+			BRTHDY,
+			FXNUM,			
+			OFCPS_NM,
+			#{authorCode} as AUTHOR_CODE,
+			ROW_NUMBER() OVER(ORDER BY ESNTL_ID ASC) RN
+		FROM
+			TB_COM_USER
+		WHERE DEL_YN <> 'Y'	
+			AND (
+				lower(trim(USER_ID)) LIKE '%' || lower(trim(#{userNm})) || '%'
+				OR lower(trim(USER_NM)) LIKE '%' || lower(trim(#{userNm})) || '%'
+			)]]>		
+			
+			<if test="authorCode == null or authorCode == '' ">
+			<![CDATA[
+			AND ESNTL_ID IN
+			(
+				SELECT ESNTL_ID FROM COMTNUSERSCRTYESTBS WHERE AUTHOR_CODE = #{authorCode} 
+			)
+			]]>
+			</if>	
+			<if test="authorCode != null and authorCode != ''">
+			<![CDATA[
+			AND ESNTL_ID NOT IN
+			(
+				SELECT ESNTL_ID FROM COMTNUSERSCRTYESTBS WHERE AUTHOR_CODE = #{authorCode} 
+			)
+			]]>
+			</if>
+	</sql>
+	
+	<select id="totCntToAdd" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectUserSql"></include>
+			
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="userLstToAdd" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY ESNTL_ID asc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectUserSql"></include>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+	
+	
+</mapper>

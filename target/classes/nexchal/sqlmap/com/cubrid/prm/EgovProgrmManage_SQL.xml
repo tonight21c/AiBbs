@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="comtnProgrmList">
+    <!-- 프로그램목록 관리 -->
+	<resultMap id="progrmManage" type="egovframework.com.adm.prm.vo.ProgrmManageVO">
+		<result property="progrmFileNm" column="PROGRM_FILE_NM"/>
+		<result property="progrmStrePath" column="PROGRM_STRE_PATH"/>
+		<result property="progrmKoreanNm" column="PROGRM_KOREAN_NM"/>
+		<result property="progrmDc" column="PROGRM_DC"/>
+		<result property="url" column="URL"/>
+	</resultMap> 
+	
+	<sql id="conditionSql">		
+		<if test="progrmFileNm != null and progrmFileNm != ''">
+			AND PROGRM_FILE_NM = #{progrmFileNm}
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">		
+		<if test="progrmKoreanNm != null and progrmKoreanNm != ''">
+			AND PROGRM_KOREAN_NM like  '%'|| #{progrmKoreanNm} ||'%'
+		</if>	
+		<if test="progrmFileNm != null and progrmFileNm != ''">
+			AND PROGRM_FILE_NM like  '%'|| #{progrmFileNm} ||'%'
+		</if>	
+		<if test="progrmStrePath != null and progrmStrePath != ''">
+			AND PROGRM_STRE_PATH like  '%'|| #{progrmStrePath} ||'%'
+		</if>	
+		<if test="progrmDc != null and progrmDc != ''">
+			AND PROGRM_DC like  '%'|| #{progrmDc} ||'%'
+		</if>
+		<if test="url != null and url != ''">
+			AND URL like  '%'|| #{url} ||'%'
+		</if>
+	</sql>
+	
+
+	
+	<sql id="selectSql">
+	<![CDATA[
+		SELECT
+			PROGRM_FILE_NM,
+			PROGRM_STRE_PATH,
+			PROGRM_KOREAN_NM,
+			PROGRM_DC,
+			URL,
+			DEL_YN,
+			FRST_REGIST_PNTTM,
+			ROW_NUMBER() OVER(ORDER BY FRST_REGIST_PNTTM asc) as RN
+		FROM
+			COMTNPROGRMLIST
+		WHERE
+			DEL_YN <> 'Y'
+	]]>		
+	</sql>
+
+	<select id="select" resultMap="progrmManage">		
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>		
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY FRST_REGIST_PNTTM desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql" />		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+	
+	<select id="selectDetail" resultMap="progrmManage">
+		<include refid="selectSql"></include>
+		<![CDATA[ AND PROGRM_FILE_NM = #{progrmFileNm} ]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectProgrmStrePath" resultType="string">
+		<![CDATA[	
+		SELECT			
+			PROGRM_STRE_PATH
+		FROM
+			COMTNPROGRMLIST
+		WHERE
+			DEL_YN <> 'Y'
+			AND PROGRM_FILE_NM = #{progrmFileNm}
+	]]>
+	</select>
+	
+	
+</mapper>

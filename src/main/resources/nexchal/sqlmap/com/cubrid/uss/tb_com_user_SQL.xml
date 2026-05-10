@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="userInfo">
+
+	<resultMap id="resultMapObj" type="egovframework.com.adm.user.vo.UserVO">
+		<result property="userId" column="USER_ID" />
+		<result property="orgnztId" column="ORGNZT_ID" />
+		<result property="userNm" column="USER_NM" />
+		<result property="password" column="PASSWORD" />
+		<result property="emplNo" column="EMPL_NO" />
+		<result property="ihidnum" column="IHIDNUM" />
+		<result property="sexdstnCode" column="SEXDSTN_CODE" />
+		<result property="brthdy" column="BRTHDY" />
+		<result property="fxnum" column="FXNUM" />
+		<result property="houseAdres" column="HOUSE_ADRES" />
+		<result property="passwordHint" column="PASSWORD_HINT" />
+		<result property="passwordCnsr" column="PASSWORD_CNSR" />
+		<result property="houseEndTelno" column="HOUSE_END_TELNO" />
+		<result property="areaNo" column="AREA_NO" />
+		<result property="detailAdres" column="DETAIL_ADRES" />
+		<result property="zip" column="ZIP" />
+		<result property="offmTelno" column="OFFM_TELNO" />
+		<result property="mbtlnum" column="MBTLNUM" />
+		<result property="emailAdres" column="EMAIL_ADRES" />
+		<result property="ofcpsNm" column="OFCPS_NM" />
+		<result property="houseMiddleTelno" column="HOUSE_MIDDLE_TELNO" />
+		<result property="pstinstCode" column="PSTINST_CODE" />
+		<result property="userSttusCode" column="USER_STTUS_CODE" />
+		<result property="esntlId" column="ESNTL_ID" />
+		<result property="crtfcDnValue" column="CRTFC_DN_VALUE" />
+		<result property="sbscrbDe" column="SBSCRB_DE" />
+		<result property="nickname" column="NICKNAME" />
+		
+		<result property="rn" column="RN" />		
+	</resultMap>
+
+	<sql id="conditionSql">
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="userNm != null and userNm != ''">
+			<![CDATA[
+			AND 
+			(
+				USER_ID LIKE '%' || #{userNm} || '%'
+				OR USER_NM LIKE '%' || #{userNm} || '%'
+			)
+			]]>
+		</if>
+		
+		<if test="nttSj != null and nttSj != ''">
+			<![CDATA[
+			AND A.NTT_SJ LIKE '%' || #{nttSj} || '%'
+			]]>
+		</if>
+		
+		<if test="nttCn != null and nttCn != ''">
+			<![CDATA[
+			AND A.NTT_CN LIKE '%' || #{nttCn} || '%'
+			]]>
+		</if>
+		
+		<if test="ntcrNm != null and ntcrNm != ''">
+			<![CDATA[
+			AND (
+				A.NTCR_NM LIKE '%' || #{ntcrNm} || '%'
+				OR A.NTCR_ID LIKE '%' || #{ntcrNm} || '%'
+			)
+			]]>
+		</if>
+		
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID = #{bbsId}		
+			]]>
+		</if>
+		
+		
+						
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			USER_ID,
+			ORGNZT_ID,
+			USER_NM,
+			[PASSWORD],
+			EMPL_NO,
+			IHIDNUM,
+			SEXDSTN_CODE,
+			BRTHDY,
+			FXNUM,
+			HOUSE_ADRES,
+			PASSWORD_HINT,
+			PASSWORD_CNSR,
+			HOUSE_END_TELNO,
+			AREA_NO,
+			DETAIL_ADRES,
+			ZIP,
+			OFFM_TELNO,
+			MBTLNUM,
+			EMAIL_ADRES,
+			OFCPS_NM,
+			HOUSE_MIDDLE_TELNO,
+			PSTINST_CODE,
+			USER_STTUS_CODE,
+			ESNTL_ID,
+			CRTFC_DN_VALUE,
+			SBSCRB_DE,
+			NICKNAME,
+			ROW_NUMBER() OVER(ORDER BY ESNTL_ID ASC) RN
+		FROM
+			TB_COM_USER
+		WHERE DEL_YN <> 'Y' ]]>		
+	
+	</sql>
+	
+	<sql id="selectDetailSql">
+		<include refid="selectSql"></include>
+		<if test="esntlId != null and esntlId != ''">
+			<![CDATA[ AND esntl_id = #{esntlId} ]]>
+		</if>
+		<if test="uniqId != null and uniqId != ''">
+			<![CDATA[ AND esntl_id = #{uniqId} ]]>
+		</if>
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />		
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 			
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY ESNTL_ID desc) pagingRn,
+			 	TB.* 
+			 FROM 
+			 (
+	]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectDetailSql"></include>		
+	</select>
+	
+	<select id="selectDetailMap" resultType="egovMap">
+		<include refid="selectDetailSql"></include>		
+	</select>
+	
+	<select id="checkIdDplct_S" resultType="int">
+     <![CDATA[
+         SELECT COUNT(*) 
+             FROM TB_COM_USER
+         WHERE user_Id = #{checkId} AND del_yn <> 'Y'
+     ]]>
+    </select>    
+    
+    <insert id="insertUser" parameterType="map">
+    	<selectKey resultType="string" keyProperty="esntlId" order="BEFORE">
+	        <![CDATA[ SELECT 'USRCNFRM_' || LPAD(sq_user_esntl_id.nextVal, 11, 0) FROM DB_ROOT ]]>	        
+	    </selectKey>
+	<![CDATA[		
+		INSERT INTO TB_COM_USER
+ 		(
+ 			email_adres
+ 			, house_end_telno
+ 			, house_middle_telno
+ 			, password
+ 			, password_cnsr
+ 			, password_hint
+ 			, sexdstn_code
+ 			, user_id
+ 			, user_nm
+ 			, area_no
+ 			, esntl_id
+ 			, nickname
+ 		)
+		VALUES (
+			#{emailAdres}
+			, #{houseEndTelno}
+			, #{houseMiddleTelno}
+ 			, #{password}
+ 			, #{passwordCnsr}
+ 			, #{passwordHint}
+ 			, #{sexdstnCode}
+ 			, #{userId}
+ 			, #{userNm}
+ 			, #{areaNo}
+			, #{esntlId}			
+ 			, #{nickname}			
+		);
+		
+		INSERT INTO TB_COM_USER_PREFERENCES
+ 		(
+ 			esntl_id
+ 			, last_updusr_id
+ 		)
+ 		VALUES
+ 		(
+ 			#{esntlId}
+ 			, #{esntlId}
+ 		);
+ 		
+ 		INSERT INTO COMTNUSERSCRTYESTBS
+		(
+			scrty_estbs_sq
+			, author_code
+			, esntl_id
+		)
+		VALUES
+		(
+			SQ_COMTNUSERSCRTYESTBS.nextval
+			, (SELECT DEFAULT_AUTHOR_CODE FROM VW_COM_SITE_INFO where rownum = '1')
+			, #{esntlId}
+		);
+	]]>		
+	</insert>
+	
+	<insert id="updateUser">
+	<![CDATA[		
+		UPDATE TB_COM_USER SET 		
+			email_adres = #{emailAdres}
+			, mbtlnum = #{mbtlnum}			
+			, user_nm = #{userNm}
+			, nickname = #{nickname}
+	]]>
+	<![CDATA[
+			
+		WHERE esntl_id = #{esntlId}
+	]]>		
+	</insert>
+	
+	<insert id="updatePassword">
+	<![CDATA[		
+		UPDATE TB_COM_USER SET 
+			password = #{password}		
+		WHERE esntl_id = #{uniqId}
+	]]>		
+	</insert>
+	
+	<select id="findUserId" resultMap="resultMapObj">
+		<![CDATA[		
+			SELECT USER_ID FROM TB_COM_USER 
+			WHERE USER_NM = #{userNm} AND EMAIL_ADRES = #{emailAdres}
+		]]>		
+	</select>
+	
+	<select id="findEmailAdress" resultMap="resultMapObj">
+		<![CDATA[		
+			SELECT EMAIL_ADRES FROM TB_COM_USER 
+			WHERE USER_ID = #{checkId} AND EMAIL_ADRES = #{emailAdres}
+		]]>		
+	</select>
+    
+    
+	
+</mapper>

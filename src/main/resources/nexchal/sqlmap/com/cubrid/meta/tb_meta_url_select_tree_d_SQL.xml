@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="selectTreeDetail">
+	
+	
+	<resultMap id="resultMapObj" type="nexchal.com.mvc.meta.vo.SelectTreeDetail">		
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="delYn" column="DEL_YN" />				
+		<result column="TB_META_URL_SELECT_TREE_M_SQ" property="tbMetaUrlSelectTreeMSq"/>
+		<result column="TB_META_URL_SELECT_TREE_D_SQ" property="tbMetaUrlSelectTreeDSq"/>
+		<result column="TABLE_NAME" property="tableName"/>		
+		<result column="UPPER_TB_META_URL_SELECT_TREE_D_SQ" property="upperTbMetaUrlSelectTreeDSq"/>
+		<result column="ALIAS" property="alias"/>
+		<result column="OFFSET_COUNT" property="offsetCount"/>
+		<result column="COLLECTION_TYPE" property="collectionType"/>
+	</resultMap>
+		
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlSelectTreeMSq != null and tbMetaUrlSelectTreeMSq != ''">
+			<![CDATA[
+			AND TB_META_URL_SELECT_TREE_M_SQ = #{tbMetaUrlSelectTreeMSq}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND url LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>		
+		
+		<if test="tableName != null and tableName != ''">
+			<![CDATA[
+			AND TABLE_NAME LIKE '%' || #{tableName} || '%'
+			]]>
+		</if>
+		
+		
+	</sql>
+	
+	<sql id="selectSql">
+	<![CDATA[
+		SELECT
+			A.TB_META_URL_SELECT_TREE_M_SQ,
+			TB_META_URL_SELECT_TREE_D_SQ,
+			TABLE_NAME,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.DEL_YN,
+			UPPER_TB_META_URL_SELECT_TREE_D_SQ,
+			[ALIAS] as "ALIAS",
+			OFFSET_COUNT,
+			COLLECTION_TYPE,
+			C.URL,
+			B.MODEL_MAP_KEY,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SELECT_TREE_D_SQ asc) as RN
+		FROM
+			TB_META_URL_SELECT_TREE_D A
+			, TB_META_URL_SELECT_TREE_M B
+			, COMTNPROGRMLIST C
+		WHERE
+			A.DEL_YN <> 'Y' 
+			AND A.TB_META_URL_SELECT_TREE_M_SQ = B.TB_META_URL_SELECT_TREE_M_SQ
+			AND B.PROGRM_FILE_NM = C.PROGRM_FILE_NM
+			]]>
+		
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<![CDATA[
+		SELECT
+			TB.*
+			, DECODE(connect_by_isleaf, 0, '0', 1, '1' ) AS isLeaf
+		FROM
+		(
+		]]>		
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>		
+		<![CDATA[
+		) TB
+		START WITH
+			UPPER_TB_META_URL_SELECT_TREE_D_SQ = 0
+		CONNECT BY NOCYCLE
+			PRIOR TB_META_URL_SELECT_TREE_D_SQ = UPPER_TB_META_URL_SELECT_TREE_D_SQ
+		ORDER SIBLINGS BY
+			UPPER_TB_META_URL_SELECT_TREE_D_SQ
+		
+	]]>	
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SELECT_TREE_D_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+
+	</select>
+	
+</mapper>

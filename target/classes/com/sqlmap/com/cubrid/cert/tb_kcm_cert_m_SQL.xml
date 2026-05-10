@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="certificate">	
+	
+	<sql id="conditionSql">
+		
+		<if test="tbKcmCertMSq != null and tbKcmCertMSq != ''">
+			<![CDATA[
+			AND TB_KCM_CERT_M_SQ = #{tbKcmCertMSq}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="birthdate != null and birthdate != ''">
+			<![CDATA[
+			AND BIRTHDATE LIKE '%' || #{birthdate} || '%'
+			]]>
+		</if>	
+		
+		<if test="graduateNm != null and graduateNm != ''">
+			<![CDATA[
+			AND GRADUATE_NM LIKE '%' || #{graduateNm} || '%'
+			]]>
+		</if>	
+		<if test="eduInstNm != null and eduInstNm != ''">
+			<![CDATA[
+			AND EDU_INST_NM LIKE '%' || #{eduInstNm} || '%'
+			]]>
+		</if>
+		
+		<if test="lectureNm != null and lectureNm != ''">
+			<![CDATA[
+			AND LECTURE_NM LIKE '%' || #{lectureNm} || '%'
+			]]>
+		</if>
+		
+		
+		
+		<if test="periodEnd != null and periodEnd != ''">
+			<![CDATA[
+			AND PERIOD_END >= #{periodEnd}
+			]]>
+		</if>
+		
+		<if test="periodStart != null and periodStart != ''">
+			<![CDATA[
+			AND PERIOD_START <= #{periodStart}
+			]]>
+		</if>	
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_KCM_CERT_M_SQ,
+			EDU_INST_ID,
+			EDU_INST_NM,
+			GRADUATE_NM,
+			GRADUATE_NM_EN,
+			BIRTHDATE,
+			PERIOD_ST,
+			PERIOD_END,
+			LECTURE_NM,
+			LECTURE_NM_EN,
+			LECTURE_SEQ,
+			PHOTO_REAL_FILE_NAME,
+			PHOTO_RENAME_FILE_NAME,
+			PHOTO_FILE_SIZE,
+			PHOTO_FILE_EXT,
+			PHOTO_FILE_ADD_DATE,
+			DEL_YN,
+			FRST_REGISTER_ID,
+			FRST_REGIST_PNTTM,
+			LAST_UPDUSR_ID,
+			LAST_UPDT_PNTTM,
+			CNTY_ID,
+			RECNTY_RC_CD,
+			DIPL_MIS_ID,
+			CERT_ID,
+			CHIEF_NM,
+			CHIEF_NM_EN,
+			CODE_IMG_PATH,
+			CODE_IMG_FILE_NAME,
+			CODE_IMG_FILE_ADD_DATE,
+			ISSUE_DT,
+			LECTURE_LEVEL,
+			ORDER_NUM,
+			PHOTO_URL_PATH,
+			PHOTO_FULL_PATH,
+			ROW_NUMBER() OVER(ORDER BY TB_KCM_CERT_M_SQ asc) as RN
+		FROM
+			TB_KCM_CERT_M
+		WHERE
+			DEL_YN <> 'Y' ]]>
+		
+	</sql>
+	
+	<select id="select" resultType="string">		
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>		
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT			
+			ROW_NUMBER() OVER(ORDER BY TB_KCM_CERT_M_SQ desc) as pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql" />	
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	</select>
+	
+	
+	
+</mapper>

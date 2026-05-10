@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="searchFrm">	
+
+	
+	<sql id="conditionSql">		
+		
+		<if test="url != null and url != '' ">
+			<![CDATA[ 
+			AND url = #{url}
+			]]>
+		</if>
+		
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			AND url like '%' || #{searchUrl} || '%'
+			]]>
+		</if>	
+		
+		<if test="action != null and action != '' ">
+			<![CDATA[ 
+			AND ACTION like '%' || #{action} || '%'
+			]]>
+		</if>
+		
+		<if test="searchFrmName != null and searchFrmName != '' ">
+			<![CDATA[ 
+			AND SEARCH_FRM_NAME like '%' || #{searchFrmName} || '%'
+			]]>
+		</if>	
+				
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.TB_META_URL_SEARCH_FRM_M_SQ,
+			A.SEARCH_FRM_NAME,
+			A.[METHOD],
+			A.[ACTION],
+			A.ENCTYPE,
+			A.DEL_YN,
+			A.FRM_ORD,
+			A.PROGRM_FILE_NM,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.CSS_CLASS,
+			A.ON_SUBMIT_EXE_TYPE ,
+			B.URL,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SEARCH_FRM_M_SQ asc) RN
+		FROM
+			TB_META_URL_SEARCH_FRM_M A
+			, COMTNPROGRMLIST B
+		WHERE
+			A.DEL_YN <> 'Y' AND A.PROGRM_FILE_NM = B.PROGRM_FILE_NM ]]>
+		<include refid="conditionSql"/>
+	<![CDATA[
+		
+	]]>
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+		<include refid="selectSql"></include>
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_META_URL_SEARCH_FRM_M_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>				
+	
+	</select>
+	
+	<select id="selectSequence" resultType="String">	
+	<![CDATA[
+		SELECT
+			TB_META_URL_SEARCH_FRM_M_SQ
+		FROM TB_META_URL_SEARCH_FRM_M
+		WHERE rownum = '1' AND 
+		( 
+			PROGRM_FILE_NM = #{progrmFileNmPre} || #{manageSubject} || 'Manage'
+			OR PROGRM_FILE_NM = #{progrmFileNm}
+		)
+	]]>				
+	</select>
+	
+	<select id="selectPopupGridSequence" resultType="String">	
+	<![CDATA[
+		SELECT
+			TB_META_URL_SEARCH_FRM_M_SQ
+		FROM TB_META_URL_SEARCH_FRM_M
+		WHERE rownum = '1' and PROGRM_FILE_NM = 'Search' || #{manageSubject} || 'Popup'
+	]]>				
+	</select>	
+	
+	<select id="selectDetail" resultType="egovMap">
+	
+		<include refid="selectSql"></include>				
+		<if test="tbMetaUrlSearchFrmMSq != null and tbMetaUrlSearchFrmMSq != '' ">
+			<![CDATA[ 
+			AND TB_META_URL_SEARCH_FRM_M_SQ = #{tbMetaUrlSearchFrmMSq}
+			AND ROWNUM = 1
+			]]>
+		</if>
+	</select>
+	
+</mapper>

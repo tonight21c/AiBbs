@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="excelUploadDetail">
+	
+	
+	<resultMap id="resultMapObj" type="nexchal.com.excel.vo.ExcelUploadDetail">
+		<result column="TB_META_URL_EXCEL_UPLOAD_D_SQ" property="tbMetaUrlExcelUploadDSq" />
+		<result column="VAR_NAME" property="varName" />
+		<result column="EXCEL_COLUMN_HEADER" property="excelColumnHeader" />
+		<result column="COLUMN_ORD" property="columnOrd" />
+		<result column="TB_META_URL_EXCEL_UPLOAD_M_SQ" property="tbMetaUrlExcelUploadMSq" />
+		<result column="ELLIPSE" property="ellipse" />
+		<result column="CLASSNAME" property="classname" />
+		<result column="CELL_ADDRESS" property="cellAddress" />		
+		<result column="RN" property="rn" />
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url} 
+			]]>
+		</if>
+		
+		<if test="tb_meta_url_excel_upload_m_sq != null and tb_meta_url_excel_upload_m_sq != ''">
+			<![CDATA[
+			AND A.TB_META_URL_EXCEL_UPLOAD_M_SQ = #{tb_meta_url_excel_upload_m_sq} 
+			]]>
+		</if>
+		
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND url '%' || #{searchUrl} || '%' 
+			]]>
+		</if>
+		
+		<if test="uploadFrmTitle != null and uploadFrmTitle != ''">
+			<![CDATA[
+			AND UPLOAD_FRM_TITLE '%' || #{uploadFrmTitle} || '%' 
+			]]>
+		</if>
+		
+		<if test="uploadFrmName != null and uploadFrmName != ''">
+			<![CDATA[
+			AND UPLOAD_FRM_NAME '%' || #{uploadFrmName} || '%' 
+			]]>
+		</if>
+		
+		<if test="varName != null and varName != ''">
+			<![CDATA[
+			AND VAR_NAME LIKE '%' || #{varName} || '%'
+			]]>
+		</if>
+		
+		<if test="excelColumnHeader != null and excelColumnHeader != ''">
+			<![CDATA[
+			AND EXCEL_COLUMN_HEADER LIKE '%' || #{ excelColumnHeader} || '%'
+			]]>
+		</if>
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			TB_META_URL_EXCEL_UPLOAD_D_SQ,
+			VAR_NAME,
+			EXCEL_COLUMN_HEADER,
+			COLUMN_ORD,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.DEL_YN,
+			A.TB_META_URL_EXCEL_UPLOAD_M_SQ,
+			ELLIPSE,
+			CLASSNAME,
+			CELL_ADDRESS,
+			C.URL,
+			UPLOAD_FRM_TITLE,
+			UPLOAD_FRM_NAME,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_EXCEL_UPLOAD_D_SQ asc) as RN
+		FROM
+			TB_META_URL_EXCEL_UPLOAD_D A
+			INNER JOIN TB_META_URL_EXCEL_UPLOAD_M B ON A.TB_META_URL_EXCEL_UPLOAD_M_SQ = B.TB_META_URL_EXCEL_UPLOAD_M_SQ
+			LEFT OUTER JOIN COMTNPROGRMLIST C ON B.PROGRM_FILE_NM = C.PROGRM_FILE_NM
+		WHERE
+			 A.DEL_YN <> 'Y' ]]>			
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />
+		<![CDATA[
+		ORDER BY
+			COLUMN_ORD ASC, TB_META_URL_EXCEL_UPLOAD_D_SQ ASC
+		]]>
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_EXCEL_UPLOAD_D_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>
+	</select>
+	
+	<select id="selectList" resultType="egovMap">
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>
+	</select>
+	
+	
+</mapper>

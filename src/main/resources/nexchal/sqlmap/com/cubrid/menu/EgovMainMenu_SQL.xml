@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="menuSelectDAO">
+
+	<sql id="herirachyMenuSql">
+	<![CDATA[
+	
+		SELECT
+			*
+		FROM
+		(
+			SELECT 
+				A.*,
+				C.URL
+			FROM COMTNMENUINFO A, 
+			COMTNMENUCREATDTLS B,
+			COMTNPROGRMLIST C
+			WHERE 
+				A.menu_no = B.menu_no 
+				AND A.adm_yn = #{admYn}
+				
+			]]>
+			
+			<if test="mainMenuYn != null">
+		        <![CDATA[  AND MAIN_MENU_YN = #{mainMenuYn} ]]>
+		  	</if>	
+			<![CDATA[
+				AND B.author_code in ]]>			
+			<foreach item="authorCode" collection="authorCode" open="(" separator="," close=")">
+		        <![CDATA[  #{authorCode} ]]>
+		  	</foreach>
+		  	
+		  	<if test="esntlId != null and esntlId != '' ">
+		        <![CDATA[  
+		        	AND A.MENU_NO IN (
+		        		SELECT
+		        			MENU_NO
+		        		FROM
+		        			TB_COM_MENU_GROUP_AUTH_M
+		        		WHERE
+		        			GROUP_ID IN
+		        			(
+		        				SELECT
+									GROUP_ID
+								FROM
+									TB_COM_GROUP_MEMBER
+								WHERE
+									ESNTL_ID = #{esntlId}
+									
+								UNION
+								
+								SELECT
+									GROUP_ID
+								FROM
+									COMTNAUTHORGROUPINFO
+								WHERE
+									DEL_YN <> 'Y'
+								START WITH
+									UPPER_GROUP_ID IN (
+										SELECT
+											GROUP_ID
+										FROM
+											TB_COM_GROUP_MEMBER
+										WHERE
+											ESNTL_ID = #{esntlId}
+									)
+								CONNECT BY NOCYCLE PRIOR UPPER_GROUP_ID = GROUP_ID		        				
+		        			)
+		        	)		        
+		        ]]>
+		  	</if>
+		  										
+			<![CDATA[ 		 
+				AND B.del_yn ='N'
+				AND A.adm_yn <> 'Y'
+				AND A.PROGRM_FILE_NM = C.PROGRM_FILE_NM
+				AND A.MENU_NO > 0
+		)
+		GROUP BY menu_nm,progrm_file_nm,menu_no,upper_menu_no,menu_ordr,menu_dc,relate_image_path,relate_image_nm,adm_yn,url
+	]]>
+	</sql>
+
+	<select id="selectLeftMenu" parameterType="map" resultType="egovMap">	
+		<![CDATA[	
+			SELECT
+				*
+			FROM
+			(
+			
+				SELECT 
+					A.*,
+					C.URL
+				FROM COMTNMENUINFO A, 
+				COMTNMENUCREATDTLS B,
+				COMTNPROGRMLIST C
+				WHERE 
+					A.menu_no = B.menu_no 
+					AND A.adm_yn = #{admYn}
+]]>					 			
+		<if test="authorCode != null">	
+			<foreach item="authorCode" collection="authorCode" open=" AND B.author_code in (" separator="," close=")">
+		        <![CDATA[  #{authorCode} ]]>
+		  	</foreach>
+		 </if>					
+		 <![CDATA[
+					AND B.del_yn ='N'
+					AND A.PROGRM_FILE_NM = C.PROGRM_FILE_NM
+				GROUP BY A.MENU_NO
+			)
+			START 
+				WITH UPPER_MENU_NO = #{rootMenuNo} 
+			CONNECT BY NOCYCLE PRIOR MENU_NO = UPPER_MENU_NO 
+			ORDER SIBLINGS BY MENU_ORDR
+		 ]]>
+	</select>
+	
+	<select id="selectHeaderMenu" parameterType="map" resultType="nexchal.com.menu.MenuMap">	
+		<![CDATA[
+			SELECT
+				A.MENU_NO as id
+				, A.MENU_NO as menuNo
+				, A.MENU_ORDR as menuOrdr
+				, A.UPPER_MENU_NO as upperMenuNo
+				, A.PROGRM_FILE_NM as progrmFileNm
+				, A.MENU_NM as menuNm
+				, A.MENU_DC as menuDc
+				, A.MENU_NM AS text
+				, A.UPPER_MENU_NO as upperMenuId
+				, A.isLeaf
+				, false as isCreated
+				, A.url
+				, A.lvl
+				, OB.URL as firstChildUrl
+			FROM
+			(
+				SELECT
+					*
+					, LEVEL as lvl
+					, DECODE(connect_by_isleaf, 0, '0', 1, '1' ) AS isLeaf
+				FROM
+				(				
+				]]>
+					<include refid="herirachyMenuSql"></include>		
+				<![CDATA[
+				)
+				WHERE LEVEL < 4
+				START 
+					WITH UPPER_MENU_NO = 0 
+				CONNECT BY NOCYCLE PRIOR MENU_NO = UPPER_MENU_NO 
+				ORDER SIBLINGS BY MENU_ORDR
+			) A 
+			LEFT JOIN (
+				SELECT
+					MENU_NO
+					,UPPER_MENU_NO
+					, URL
+				FROM
+				(
+					SELECT
+						ROW_NUMBER() OVER( PARTITION BY UPPER_MENU_NO ORDER BY MENU_ORDR, MENU_NO) AS ORDR
+						,MENU_NO
+						,UPPER_MENU_NO
+						, B.URL
+					FROM
+						COMTNMENUINFO A,
+						COMTNPROGRMLIST B
+					WHERE A.PROGRM_FILE_NM = B.PROGRM_FILE_NM
+				) 
+				WHERE ORDR = 1
+			) OB ON A.MENU_NO = OB.UPPER_MENU_NO
+			
+		 ]]>
+	</select>
+	
+	<!-- 현재 페이지 위치 -->
+	<select id="selectMenuLocation" parameterType="map" resultType="nexchal.com.menu.MenuMap">	
+		<![CDATA[
+			SELECT
+				MENU_NO as id
+				, MENU_NO as menuNo
+				, MENU_ORDR as menuOrdr
+				, UPPER_MENU_NO as upperMenuNo
+				, PROGRM_FILE_NM as progrmFileNm
+				, MENU_NM as menuNm
+				, MENU_DC as menuDc
+				, MENU_NM AS text
+				, UPPER_MENU_NO as upperMenuId
+				, isLeaf
+				, false as isCreated
+				, url
+				, lvl
+			FROM
+			(
+				SELECT
+					*
+					, LEVEL as lvl
+					, DECODE(connect_by_isleaf, 0, '0', 1, '1' ) AS isLeaf
+				FROM
+				(				
+					]]>
+					<include refid="herirachyMenuSql"></include>		
+				<![CDATA[
+				)
+				WHERE 1 = 1
+				START 
+					WITH MENU_NO = #{menuNo} 
+				CONNECT BY NOCYCLE PRIOR UPPER_MENU_NO = MENU_NO  
+				ORDER SIBLINGS BY MENU_ORDR
+			) 
+			ORDER BY MENU_NO
+		 ]]>
+	</select>
+	
+	<!-- 사용자가 접근할 수 있는 좌측 메뉴 목록 -->
+	<select id="selectLeftMenuList" parameterType="map" resultType="nexchal.com.menu.MenuMap">	
+		<![CDATA[
+			SELECT
+				MENU_NO as id
+				, MENU_NO as menuNo
+				, MENU_ORDR as menuOrdr
+				, UPPER_MENU_NO as upperMenuNo
+				, PROGRM_FILE_NM as progrmFileNm
+				, MENU_NM as menuNm
+				, MENU_DC as menuDc
+				, MENU_NM AS text
+				, UPPER_MENU_NO as upperMenuId
+				, isLeaf
+				, false as isCreated
+				, url
+				, lvl
+			FROM
+			(
+				SELECT
+					*
+					, LEVEL as lvl
+					, DECODE(connect_by_isleaf, 0, '0', 1, '1' ) AS isLeaf
+				FROM
+				(				
+					]]>
+					<include refid="herirachyMenuSql"></include>		
+				<![CDATA[
+				)
+				WHERE 1 = 1
+				START 
+					WITH MENU_NO = #{menuNo}
+				CONNECT BY NOCYCLE PRIOR MENU_NO = UPPER_MENU_NO 
+				ORDER SIBLINGS BY MENU_ORDR
+			) 
+			
+		 ]]>
+	</select>
+	
+	<!-- toast grid Tree 목록용 -->
+	<select id="selectAllMenuTree" resultType="nexchal.com.menu.MenuMap">
+	<![CDATA[
+		SELECT
+			*
+		FROM
+		(	
+			SELECT
+				MENU_NO as id
+				, MENU_NO as menuNo
+				, MENU_ORDR as menuOrdr
+				, UPPER_MENU_NO as upperMenuNo
+				, PROGRM_FILE_NM as progrmFileNm
+				, MENU_NM as menuNm
+				, MENU_DC as menuDc
+				, MENU_NM AS text
+				, UPPER_MENU_NO as upperMenuId
+				, UPPER_MENU_NO as upperId
+				, MENU_ORDR as rowOrdr
+				, DECODE(connect_by_isleaf, 0, '0', 1, '1' ) AS isLeaf
+				, false as isCreated
+				, ADM_YN as admYn
+				, MAIN_MENU_YN as mainMenuYn
+				, url
+			FROM				
+				(
+					SELECT 
+						A.*,
+						B.URL
+					FROM	COMTNMENUINFO A
+					, COMTNPROGRMLIST B
+					WHERE MENU_NO > 0
+					AND A.PROGRM_FILE_NM = B.PROGRM_FILE_NM 
+				)		
+			WHERE MENU_NO <> 0]]>
+			<if test=" (searchUrl != null and searchUrl != '') or (menuNm != null and menuNm != '') ">
+		  	<![CDATA[ AND MENU_NO in 
+		  	( 
+		  		SELECT MENU_NO
+		  		FROM COMTNMENUINFO DA
+				, COMTNPROGRMLIST DB 
+		  		WHERE 1=1 AND DA.PROGRM_FILE_NM = DB.PROGRM_FILE_NM 
+				START WITH 1=1
+		  		]]>
+			  	<if test="searchUrl != null and searchUrl != '' ">
+		        	<![CDATA[  AND URL LIKE '%' || #{searchUrl} || '%' ]]>
+			  	</if>	
+			  	<if test="menuNm != null and menuNm != '' ">
+			        <![CDATA[  AND MENU_NM LIKE '%' || #{menuNm} || '%' ]]>
+			  	</if>	
+		 	<![CDATA[ CONNECT BY NOCYCLE PRIOR UPPER_MENU_NO = MENU_NO 
+		 	) ]]>
+		 </if>
+		<![CDATA[	START WITH
+				UPPER_MENU_NO = 0
+			CONNECT BY NOCYCLE
+				PRIOR MENU_NO = UPPER_MENU_NO
+			ORDER SIBLINGS BY
+				MENU_ORDR
+		 )
+		 WHERE 1=1
+		 ]]>
+		 
+		
+	</select>
+	
+	<update id="modifyMenuInfo">
+	<![CDATA[
+		MERGE INTO COMTNMENUINFO A USING DB_ROOT
+		ON
+		(
+			MENU_NO = TRIM(#{menuNo})
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			menu_nm = #{menuNm}
+			]]>
+			<if test="upperMenuNo != null and upperMenuNo != ''">
+				<![CDATA[ , upper_menu_no = #{upperMenuNo} ]]>
+			</if>
+	<![CDATA[
+			
+			, menu_ordr = #{menuOrdr}
+			, menu_dc = #{menuDc}
+			, progrm_file_nm = #{progrmFileNm}
+		WHEN NOT MATCHED THEN
+		INSERT
+		(
+			menu_no
+			, menu_nm
+			, upper_menu_no
+			, progrm_file_nm
+			, menu_ordr
+			, menu_dc
+		)
+		VALUES
+		(
+			#{menuNo}
+			, #{menuNm}
+			, #{upperMenuNo}
+			, #{progrmFileNm}
+			, #{menuOrdr}
+			, #{menuDc}
+		)
+	]]>
+	</update>
+	
+	
+	
+	<select id="selectMenuNo" parameterType="map" resultType="string">
+	<![CDATA[
+		SELECT 
+			MENU_NO
+		FROM 
+			COMTNMENUINFO A
+			, COMTNPROGRMLIST B
+		WHERE
+			A.PROGRM_FILE_NM = B.PROGRM_FILE_NM
+			AND B.URL = #{URL}			
+	]]>
+	<if test="menu_no != null and menu_no != ''">
+		<![CDATA[ AND MENU_NO = #{menu_no} ]]>
+	</if>
+	<![CDATA[ AND ROWNUM = '1' ]]>
+	</select>
+	
+	<select id="selectPathMenuNo" parameterType="map" resultType="string">
+	<![CDATA[
+		SELECT 
+			MENU_NO
+		FROM 
+			COMTNMENUINFO A
+			, COMTNPROGRMLIST B
+		WHERE
+			A.PROGRM_FILE_NM = B.PROGRM_FILE_NM
+			AND B.URL IN 
+			(
+				SELECT
+					PROGRM_STRE_PATH
+				FROM
+					COMTNPROGRMLIST
+				WHERE
+					URL = #{URL}
+					OR (	
+						URL <> '/' AND					
+						URL LIKE '^/%$' AND
+						1 = REGEXP_LIKE ( #{URL}, URL)
+					)
+			]]>
+			<if test="qryStrLst != null">
+				<foreach item="qryStrLst" collection="qryStrLst" open=" OR " separator=" OR " close="">
+					<![CDATA[ URL = #{URL} || '?' || #{qryStrLst} ]]>		
+				</foreach>
+			</if>			
+			<![CDATA[
+			)						
+	]]>	
+	<![CDATA[ AND ROWNUM = '1' ]]>
+	</select>
+	
+
+	
+</mapper>

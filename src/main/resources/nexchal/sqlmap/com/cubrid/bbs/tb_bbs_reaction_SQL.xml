@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bbsReaction">
+
+	<resultMap id="resultMapObj" type="nexchal.com.bbs.vo.BbsReaction">
+		<result property="nttId" column="NTT_ID" />
+		<result property="bbsId" column="BBS_ID" />
+		<result property="nttNo" column="NTT_NO" />
+		<result property="answerNo" column="ANSWER_NO" />
+		<result property="wrterId" column="WRTER_ID" />
+		<result property="wrterNm" column="WRTER_NM" />
+		<result property="answer" column="ANSWER" />	
+		<result property="useAt" column="USE_AT" />		
+		<result property="password" column="PASSWORD" />		
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="answerCnt" column="ANSWER_CNT" />
+		<result property="parentAnswerNo" column="PARENT_ANSWER_NO" />
+		<result property="likeYn" column="LIKE_YN" />
+		<result property="dislikeYn" column="DISLIKE_YN" />
+		<result property="userNm" column="USER_NM" />
+		<result property="userId" column="USER_ID" />
+		<result property="stsfdgPt" column="STSFDG_PT" />
+		<result property="voteType" column="VOTE_TYPE" />
+		<result property="rn" column="RN" />		
+	</resultMap>
+
+	<sql id="conditionSql">
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="bbsNm != null and bbsNm != ''">
+			<![CDATA[
+			AND B.BBS_NM LIKE '%' || #{bbsNm} || '%'
+			]]>
+		</if>				
+		
+		<if test="nttId != null and nttId != ''">
+			<![CDATA[
+			AND A.NTT_ID = #{nttId} 
+			]]>
+		</if>
+		
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID = #{bbsId}		
+			]]>
+		</if>
+		
+		<if test="nttSj != null and nttSj != ''">
+			<![CDATA[
+			AND B.NTT_SJ LIKE '%' || #{nttSj} || '%'
+			]]>
+		</if>
+		
+		<if test="nttCn != null and nttCn != ''">
+			<![CDATA[
+			AND B.NTT_CN LIKE '%' || #{nttCn} || '%'
+			]]>
+		</if>
+						
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.NTT_ID,
+			A.BBS_ID,
+			B.NTT_SJ,
+			C.BBS_NM,
+			E.USER_ID,
+			E.USER_NM,				
+			TO_CHAR(A.FRST_REGIST_PNTTM, 'YYYY-MM-DD HH24:MI:SS') as FRST_REGIST_PNTTM ,
+			A.FRST_REGISTER_ID,			
+			TO_CHAR(A.LAST_UPDT_PNTTM, 'YYYY-MM-DD HH24:MI:SS') as LAST_UPDT_PNTTM ,
+			A.LAST_UPDUSR_ID,			
+			VOTE_TYPE ,
+			STSFDG_PT ,
+			ROW_NUMBER() OVER(ORDER BY A.BBS_REACTION_SEQ asc) RN
+		FROM
+			TB_BBS_REACTION A,
+			COMTNBBS B ,
+			COMTNBBSMASTER C ,
+			TB_COM_USER E
+		WHERE			
+			A.NTT_ID = B.NTT_ID
+			AND A.BBS_ID = B.BBS_ID
+			AND B.BBS_ID = C.BBS_ID			
+			AND B.USE_AT = 'Y'
+			AND ( A.DEL_YN = 'N' or A.DEL_YN IS NULL)
+			AND A.FRST_REGISTER_ID = E.ESNTL_ID
+	]]>	
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />		
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB.BBS_REACTION_SEQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<![CDATA[ AND A.NTT_ID = #{nttId} ]]>
+	</select>
+	
+	
+	
+	<update id="mergeBbsReaction" parameterType="java.util.Map">
+		<![CDATA[			
+			MERGE INTO TB_BBS_REACTION A
+			USING	DB_ROOT
+			ON
+			(
+				A.NTT_ID = #{nttId}
+				AND A.BBS_ID = #{bbsId}
+				AND A.FRST_REGISTER_ID = #{esntlId}
+			) 
+			WHEN MATCHED THEN 
+			UPDATE SET A.LAST_UPDT_PNTTM = SYSDATETIME ]]>
+			
+			<if test="voteType != null and voteType != ''">
+				<![CDATA[
+				, A.VOTE_TYPE = 
+				( 
+					CASE 
+						WHEN A.VOTE_TYPE = #{voteType} then null
+						ELSE #{voteType}
+					END
+				)	
+				]]>
+			</if>
+			
+			<if test="stsfdgPt != null and stsfdgPt != ''">
+				<![CDATA[
+				, A.STSFDG_PT = #{stsfdgPt}
+				]]>
+			</if>
+			
+			
+			<![CDATA[		
+			WHEN NOT MATCHED THEN
+			INSERT 
+			( 
+				BBS_REACTION_SEQ
+				, BBS_ID 
+				, NTT_ID
+				]]>			
+			<if test="voteType != null and voteType != ''">
+				<![CDATA[ , VOTE_TYPE ]]>
+			</if>
+			
+			<if test="stsfdgPt != null and stsfdgPt != ''">
+				<![CDATA[ , STSFDG_PT ]]>
+			</if>			
+			
+			<![CDATA[
+				, FRST_REGISTER_ID
+				, LAST_UPDUSR_ID
+				, USER_ID
+			)
+			VALUES
+			(
+				SQ_BBS_REACTION.nextVal				
+				, #{bbsId} 
+				, #{nttId}
+				]]>			
+			<if test="voteType != null and voteType != ''">
+				<![CDATA[ , #{voteType} ]]>
+			</if>
+			
+			<if test="stsfdgPt != null and stsfdgPt != ''">
+				<![CDATA[ , #{stsfdgPt} ]]>
+			</if>			
+			
+			<![CDATA[
+				, #{esntlId}
+				, #{esntlId}
+				, #{userId}
+			)			
+		]]>		
+	</update>
+	
+	<select id="selectReactionCnt" resultType="egovMap">
+		<![CDATA[			
+			SELECT
+				(SELECT COUNT(*) FROM TB_BBS_REACTION WHERE NTT_ID = #{nttId} and VOTE_TYPE = 'LIKE') as LIKE_CNT
+				, (SELECT COUNT(*) FROM TB_BBS_REACTION WHERE NTT_ID = #{nttId} and VOTE_TYPE = 'DISLIKE') as DISLIKE_CNT		
+				, (SELECT NVL(AVG(STSFDG_PT), 0) FROM TB_BBS_REACTION WHERE NTT_ID = #{nttId} ) as STSFDG_PT				
+			FROM
+				DB_ROOT
+		]]>
+	</select>
+	
+	
+</mapper>

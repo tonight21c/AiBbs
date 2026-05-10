@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="admGirdSectionDao">
+	
+		
+	
+	
+	<!-- ajaxLst 프로그램 생성 -->	
+	<update id="modifyAjaxLstProgrm" parameterType="map">
+	<![CDATA[	
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{readDataProgrmFileNm} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = #{readDataProgrmFileNm} ,
+				PROGRM_STRE_PATH = #{path} ,				
+				URL = #{readDataUrl}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{readDataProgrmFileNm},
+	      	#{readDataProgrmFileNm} ,
+	      	#{path} ,
+	      	#{readDataUrl}
+	      )		
+	]]>		
+	</update>
+	
+	<!-- ajaxUpdate 프로그램 생성 -->
+	<update id="modifyAjaxUpdateProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{updateDataProgrmFileNm} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = #{updateDataProgrmFileNm} ,
+				PROGRM_STRE_PATH = #{path} ,				
+				URL = #{updateDataUrl}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{updateDataProgrmFileNm},
+	      	#{updateDataProgrmFileNm} ,
+	      	#{path} ,
+	      	#{updateDataUrl}
+	      )	
+	]]>		
+	</update>
+	
+		
+	<!-- ajaxDelete 프로그램 생성 -->
+	<update id="modifyAjaxDeleteProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{deleteDataProgrmFileNm} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = #{deleteDataProgrmFileNm} ,
+				PROGRM_STRE_PATH = #{path} ,				
+				URL = #{deleteDataUrl}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	#{deleteDataProgrmFileNm},
+	      	#{deleteDataProgrmFileNm} ,
+	      	#{path} ,
+	      	#{deleteDataUrl}
+	      )	
+	]]>		
+	</update>	
+	
+		
+	
+	<!-- table create info 정보 생성 -->
+	<update id="modifyTblCreateInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 D.COLUMN_NAME  = C.COLUMN_NAME AND C.TABLE_NAME = #{table_name} AND C.CUD_GB = 'C' )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET	         	
+		         	C.PROGRM_FILE_NM = #{updateDataProgrmFileNm}
+		         	, C.INPUT_NAME = to_camel_case(D.COLUMN_NAME)
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( C.TABLE_NAME, C.COLUMN_NAME, 
+		      C.PROGRM_FILE_NM, 
+		      C.INPUT_NAME, 
+		      C.CUD_GB )
+		      
+		      VALUES ( D.TABLE_NAME, D.COLUMN_NAME, 
+		      #{updateDataProgrmFileNm} , 
+		      to_camel_case(D.COLUMN_NAME) , 
+		      'C' )
+	]]>		
+	</update>
+	
+	<!-- table update info 정보 생성 -->
+	<update id="modifyTblUpdateInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON ( 
+		 D.COLUMN_NAME  = C.COLUMN_NAME AND C.TABLE_NAME = #{table_name} AND C.CUD_GB = 'U' )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET	         	
+		         	C.PROGRM_FILE_NM = #{updateDataProgrmFileNm} 
+		         	, C.INPUT_NAME = to_camel_case(D.COLUMN_NAME)
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( C.TABLE_NAME, C.COLUMN_NAME, 
+		      C.PROGRM_FILE_NM, 
+		      C.INPUT_NAME, 
+		      C.CUD_GB )
+		      
+		      VALUES ( D.TABLE_NAME, D.COLUMN_NAME, 
+		      #{updateDataProgrmFileNm}  , 
+		      to_camel_case(D.COLUMN_NAME) , 
+		      'U' )
+	]]>		
+	</update>
+	
+	<!-- table delete info 정보 생성 -->
+	<update id="modifyTblDeleteInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TBL_CUD_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 D.COLUMN_NAME  = C.COLUMN_NAME AND C.TABLE_NAME = #{table_name} AND C.CUD_GB = 'D' )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET	         	
+		         	C.PROGRM_FILE_NM = #{deleteDataProgrmFileNm} 
+		         	, C.INPUT_NAME = to_camel_case(D.COLUMN_NAME)
+		 WHEN NOT MATCHED THEN
+		 
+		      INSERT ( C.TABLE_NAME, C.COLUMN_NAME, 
+		      C.PROGRM_FILE_NM, 
+		      C.INPUT_NAME, 
+		      C.CUD_GB )
+		      
+		      VALUES ( D.TABLE_NAME, D.COLUMN_NAME, 
+		      #{deleteDataProgrmFileNm} , 
+		      to_camel_case(D.COLUMN_NAME) , 
+		      'D' )
+	]]>		
+	</update>
+	
+	<!-- 검색 폼 정보 생성 -->
+	<update id="modifyUriSearchFrmInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SEARCH_FRM_M C
+		USING	DB_ROOT
+		ON (  C.PROGRM_FILE_NM = #{readDataProgrmFileNm}   )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.[action] = '#;' , CSS_CLASS = 'hide'
+		 WHEN NOT MATCHED THEN
+      INSERT ( C.TB_META_URL_SEARCH_FRM_M_SQ, C.PROGRM_FILE_NM, CSS_CLASS)
+      VALUES ( #{tb_meta_url_search_frm_m_sq}, #{readDataProgrmFileNm} , 'hide' )
+	]]>		
+	</update>
+	
+	<!-- 검색 폼 정보 생성 -->
+	<update id="modifyUriSearchInputInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SEARCH_INPUT_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       B.DEF_ORDER
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 to_camel_case(D.COLUMN_NAME)  = C.INPUT_NAME 
+		 AND D.TABLE_NAME = #{table_name} 
+		 AND C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq} )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.TITLE = D.COLUMN_KOR , input_class = 'frm_input' 
+		         , C.INPUT_NAME = to_camel_case(D.COLUMN_NAME) 
+		         , C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq} 
+		         , INPUT_ORD = D.DEF_ORDER + 2
+		 WHEN NOT MATCHED THEN
+      INSERT ( tb_meta_url_search_input_m_sq,  C.TB_META_URL_SEARCH_FRM_M_SQ, C.TITLE, C.INPUT_NAME, C.INPUT_TYPE,  C.INPUT_CLASS, C.INPUT_ORD)
+      VALUES ( sq_meta_url_search_input_m.nextVal, #{tb_meta_url_search_frm_m_sq}, D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), 'text', 'frm_input', D.DEF_ORDER + 2 )
+	]]>		
+	</update>
+	
+	<!-- 토스트 그리드 정보 생성 -->
+	<update id="modifyToastGridInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TOAST_GRID_INFO_M C
+		USING 
+			DB_ROOT
+		ON ( C.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq} )		 
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.progrm_file_nm = #{progrmFileNm} 
+		         , C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq}
+		         , C.EVENT_HNDR_CLASS = #{main_event_hndr_class}
+		         , C.KEY_FIELD_NAME = to_camel_case( #{keyFieldName} )
+		         , C.READ_DATA_URL = '/grid/data/adm/' || #{mng_type} || #{path} 
+		         , C.UPDATE_DATA_URL =  #{updateDataUrl} 
+		         , C.DELETE_DATA_URL = '/adm/' || #{mng_type} || '/adm/delete' || #{path}
+		         , C.MIN_HEIGHT = 200
+		         , C.USE_PAGE_OPTIONS = 'false'
+		 WHEN NOT MATCHED THEN
+		      INSERT ( 	C.tb_meta_url_toast_grid_info_m_sq, C.progrm_file_nm, C.TB_META_URL_SEARCH_FRM_M_SQ, C.EVENT_HNDR_CLASS, C.KEY_FIELD_NAME
+		      , C.READ_DATA_URL , C.UPDATE_DATA_URL , C.DELETE_DATA_URL , C.MIN_HEIGHT , C.USE_PAGE_OPTIONS
+		      )
+		      VALUES ( #{tb_meta_url_toast_grid_info_m_sq} , #{progrmFileNm} , 
+		      #{tb_meta_url_search_frm_m_sq}, #{main_event_hndr_class} , to_camel_case( #{keyFieldName} )  , '/grid/data/adm/' || #{mng_type} || #{path} 
+		         , #{updateDataUrl} , '/adm/' || #{mng_type} || '/adm/delete' || #{path}, 200, 'false' )
+	]]>		
+	</update>
+	
+	<!-- 토스트 그리드 컬럼 정보 생성 -->
+	<update id="modifyToastGridColumnInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TOAST_GRID_COLUMN_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       B.DEF_ORDER
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 to_camel_case(D.COLUMN_NAME) = C.[NAME] 
+		 AND D.TABLE_NAME = #{table_name}
+		 AND C.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+		) 
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.HEADER = D.COLUMN_KOR , C.COLUMN_ORD = D.DEF_ORDER + 2
+		 WHEN NOT MATCHED THEN
+		      INSERT ( tb_meta_url_toast_grid_column_m_sq,  C.HEADER, C.[NAME], C.COLUMN_ORD, TB_META_URL_TOAST_GRID_INFO_M_SQ )
+		      VALUES ( sq_meta_url_toast_grid_column_m.nextVal ,  D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), D.DEF_ORDER + 2, #{tb_meta_url_toast_grid_info_m_sq} )
+	]]>		
+	</update>
+	
+	
+	
+	<!-- ajaxLst sqlmap 생성 -->
+	<update id="modifyAjaxSimpleLstMapper" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SQLMAP_M A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = #{readDataProgrmFileNm} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET				
+			SQLMAP_ID = #{daoNameSpace} || '.select'			
+			, COLLECTION_TYPE = 'L'
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	PROGRM_FILE_NM,
+	      	SQLMAP_ID,
+			COLLECTION_TYPE
+		  )
+	      VALUES 
+	      ( 
+	     	#{readDataProgrmFileNm}
+	      	, #{daoNameSpace} || '.select'			
+			, 'L'
+	      )
+	]]>	
+	</update>
+	
+	
+		
+	<update id="addRowNumberColumn" parameterType="map">
+	<![CDATA[	
+			
+		MERGE INTO TB_META_URL_TOAST_GRID_COLUMN_M A
+		USING DB_ROOT 		
+		ON (
+		 A.[NAME]  = 'rn' 
+		 AND A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+		WHEN NOT MATCHED THEN		
+		INSERT  
+		(		
+			tb_meta_url_toast_grid_column_m_sq ,
+			HEADER,
+			[NAME],
+			FORMATTER,
+			REQUIRED,
+			EDITOR_TYPE,
+			[DATA_TYPE],
+			KEY_FIELD_YN,
+			COLUMN_ORD,
+			HIDDEN,
+			ELLIPSIS,
+			CLASSNAME,
+			ALIGN,
+			CLICK_HNDLR_METHOD,
+			COLUMN_WIDTH,
+			TB_META_URL_TOAST_GRID_INFO_M_SQ
+		)
+		VALUES
+		(
+			sq_meta_url_toast_grid_column_m.nextVal ,
+			'No.',
+			'rn',
+			NULL,
+			'false',
+			NULL,
+			'string',
+			'false',
+			1,
+			'false',
+			NULL,
+			NULL,
+			'center',
+			NULL,
+			80,
+			#{tb_meta_url_toast_grid_info_m_sq}
+		);
+		
+	]]>	
+	</update>
+	
+	
+	
+	
+	
+	<!-- PK 인덱스를 활용하여 키값 지정하기 -->
+	
+	
+	<!-- 입력폼 그리드 컬럼 정보 생성 -->
+	<update id="modifyToastGridColumnInfoKeyField" parameterType="map">
+	<![CDATA[		
+	
+		UPDATE TB_META_URL_TOAST_GRID_COLUMN_M		
+		SET
+			key_field_yn = 'true'
+		WHERE 
+			TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+			AND
+			[NAME] = to_camel_case(#{keyFieldName})	
+	
+	]]>		
+	</update>
+	
+	<update id="modifyTblCUDKeyField" parameterType="map">
+	<![CDATA[		
+	
+		UPDATE TB_META_URL_TBL_CUD_M		
+		SET
+			key_field_yn ='Y'
+		WHERE 
+			progrm_file_nm in
+				(
+					#{updateDataProgrmFileNm} 
+					, #{deleteDataProgrmFileNm}
+				)
+			AND
+			COLUMN_NAME = to_camel_case(#{keyFieldName})
+	]]>		
+	</update>
+	
+</mapper>

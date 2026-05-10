@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:egov-security="http://maven.egovframe.go.kr/schema/egov-security"
+	xmlns:security="http://www.springframework.org/schema/security"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd
+		http://maven.egovframe.go.kr/schema/egov-security http://maven.egovframe.go.kr/schema/egov-security/egov-security-4.0.0.xsd">
+
+	<security:http pattern="/css/**" security="none"/>
+	<security:http pattern="/html/**" security="none"/>
+    <security:http pattern="/images/**" security="none"/>
+ 	<security:http pattern="/js/**" security="none"/>
+ 	<security:http pattern="/plugin/**" security="none"/>
+ 	<security:http pattern="/resource/**" security="none"/>
+ 	<security:http pattern="/skin/**" security="none"/> 	 	
+ 	<security:http pattern="/msg/**" security="none"/>
+ 	<security:http pattern="/favicon.ico" security="none"/>
+ 	<security:http pattern="\A/WEB-INF/jsp/.*\Z" request-matcher="regex" security="none"/>
+ 	
+ 	<egov-security:config id="securityConfig"
+        loginUrl="/auth/login/form"
+        logoutSuccessUrl="/"
+        loginFailureUrl="/"
+        accessDeniedUrl="/error/403"
+        defaultTargetUrl="/main"        
+
+        dataSource="${MainDbmsInfo.DataSourceName}"
+
+        jdbcUsersByUsernameQuery="
+        SELECT 
+			user_id,
+			[password],
+			orgnzt_id,
+			user_nm,
+			empl_no,
+			ihidnum,
+			sexdstn_code,
+			brthdy,
+			fxnum,
+			house_adres,
+			password_hint,
+			password_cnsr,
+			house_end_telno,
+			area_no,
+			detail_adres,
+			zip,
+			offm_telno,
+			mbtlnum,
+			email_adres,
+			ofcps_nm,
+			house_middle_telno,			
+			pstinst_code,
+			user_sttus_code,
+			esntl_id,
+			crtfc_dn_value,
+			sbscrb_de,
+			'1' as enabled,
+			nickname ,
+		    (select a.ORGNZT_NM from comtnorgnztinfo a where a.ORGNZT_ID = m.ORGNZT_ID) ORGNZT_NM 
+		FROM 
+			TB_COM_USER m 
+		WHERE 
+			CONCAT('USR', USER_ID) = ?"
+
+        jdbcAuthoritiesByUsernameQuery="WITH DEPT_AUTH AS (
+		SELECT
+			user_id,
+			trim(A.role_code) AS role_code
+		FROM
+			TB_COM_DEPT_AUTH A,
+			TB_COM_USER B
+		WHERE
+			A.DEPT_ID = B.PSTINST_CODE ),
+			
+		GROUP_AUTH AS (
+		SELECT
+			user_id,
+			trim(A.role_code) 
+		AS role_code
+		FROM
+			TB_COM_GROUP_AUTH A,
+			TB_COM_GROUP_MEMBER B,
+			TB_COM_USER C
+		WHERE
+			A.GROUP_ID 
+		= B.GROUP_ID
+			AND B.ESNTL_ID = C.ESNTL_ID ),
+			
+		PLAIN_AUTH AS (
+		SELECT
+			user_id,
+			trim(A.author_code) 
+		AS role_code
+		FROM
+			COMTNUSERSCRTYESTBS A,
+			TB_COM_USER B
+		WHERE
+			A.ESNTL_ID = B.ESNTL_ID )
+			
+			
+		SELECT
+			user_id,
+			role_code AS AUTHORITY
+		FROM
+		(
+			SELECT
+				*
+			FROM
+				DEPT_AUTH
+			UNION
+			SELECT
+				*
+			FROM
+				GROUP_AUTH 
+			UNION 
+			SELECT
+				*
+			FROM 
+				PLAIN_AUTH
+		)
+		WHERE USER_ID = ?
+		"
+
+        jdbcMapClass="egovframework.com.uat.uia.service.impl.EgovSessionMapping"
+
+        requestMatcherType="regex"
+
+        hash="plaintext"
+        hashBase64="false"
+        
+        xssProtection="false"
+        xframeOptions="SAMEORIGIN"
+        sniff="true"
+
+		concurrentMaxSessons="10"
+		concurrentExpiredUrl="/" />
+ 	
+ 	
+	
+	<!-- 
+		sqlHierarchicalRoles - role 의 계층.
+		sqlRolesAndUrl
+	 -->
+	
+	<egov-security:secured-object-config id="securedObjectConfig"
+       sqlHierarchicalRoles="SELECT a.CHLDRN_ROLE child, a.PARNTS_ROLE parent FROM COMTNROLES_HIERARCHY a
+		START WITH PARNTS_ROLE = 'ROLE_ANONYMOUS' CONNECT BY NOCYCLE PRIOR CHLDRN_ROLE = PARNTS_ROLE ORDER SIBLINGS BY
+		PARNTS_ROLE"		
+
+       sqlRolesAndUrl="
+			SELECT a.ROLE_PTTRN url, b.AUTHOR_CODE authority
+			FROM COMTNROLEINFO a, COMTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE
+				AND a.ROLE_TY = 'url'  ORDER BY a.ROLE_SORT"
+		sqlRolesAndMethod="
+			SELECT a.ROLE_PTTRN as 	[method], b.AUTHOR_CODE authority
+			FROM COMTNROLEINFO a, COMTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE
+			AND a.ROLE_TY = 'method'  ORDER BY a.ROLE_SORT"
+		sqlRolesAndPointcut="
+			SELECT a.ROLE_PTTRN pointcut, b.AUTHOR_CODE authority
+			FROM COMTNROLEINFO a, COMTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE
+			AND a.ROLE_TY = 'pointcut'  ORDER BY a.ROLE_SORT"
+		sqlRegexMatchedRequestMapping="
+			SELECT a.ROLE_PTTRN uri, b.AUTHOR_CODE authority
+			FROM COMTNROLEINFO a, COMTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE
+			AND a.ROLE_TY = 'regex'  
+			ORDER BY a.ROLE_SORT" />
+    
+    <!-- 
+    	<egov-security:secured-object-config id="securedObjectConfig"
+		sqlHierarchicalRoles="
+			SELECT a.CHLDRN_ROLE as child, a.PARNTS_ROLE parent
+			FROM COMTNROLES_HIERARCHY a LEFT JOIN COMTNROLES_HIERARCHY b on (a.CHLDRN_ROLE = b.PARNTS_ROLE)"
+		sqlRolesAndUrl="
+			SELECT a.ROLE_PTTRN url, b.AUTHOR_CODE authority
+			FROM COMTNROLEINFO a, COMTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE
+				AND a.ROLE_TY = 'url'  ORDER BY a.ROLE_SORT"
+		sqlRolesAndMethod="
+			SELECT a.ROLE_PTTRN as 	[method], b.AUTHOR_CODE authority
+			FROM COMTNROLEINFO a, COMTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE
+			AND a.ROLE_TY = 'method'  ORDER BY a.ROLE_SORT"
+		sqlRolesAndPointcut="
+			SELECT a.ROLE_PTTRN pointcut, b.AUTHOR_CODE authority
+			FROM COMTNROLEINFO a, COMTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE
+			AND a.ROLE_TY = 'pointcut'  ORDER BY a.ROLE_SORT"
+		sqlRegexMatchedRequestMapping="
+			SELECT a.ROLE_PTTRN uri, b.AUTHOR_CODE authority
+			FROM COMTNROLEINFO a, COMTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE
+			AND a.ROLE_TY = 'regex'  
+			ORDER BY a.ROLE_SORT"
+	/>
+    
+     -->     
+	
+	<egov-security:initializer id="initializer" supportMethod="true" supportPointcut="false" />
+
+    <!-- URL에 세미콜론(semicolon)허용 여부(기본값/false) -->
+<!-- 	<bean id="egovStrictHttpFirewall" class="org.springframework.security.web.firewall.StrictHttpFirewall"> -->
+<!-- 		<property name="allowSemicolon" value="false"/> -->
+<!-- 	</bean> -->
+<!-- 	<security:http-firewall ref="egovStrictHttpFirewall"/> -->
+
+</beans>

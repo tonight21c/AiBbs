@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="selectTreeDetailCondition">
+
+	<resultMap id="resultMapObj" type="nexchal.com.dao.meta.vo.BoolExp">
+		<result column="LEFT_OPERAND" property="leftOperand" />
+		<result column="RIGHT_OPERAND" property="rightOperand" />
+		<result column="OPERATOR" property="operator" />
+		<result column="PREPEND" property="prepend" />
+	</resultMap>
+
+	<sql id="conditionSql">
+		<if test="url != null and url != ''">
+			<![CDATA[
+			AND url = #{url}
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlSelectTreeMSq != null and tbMetaUrlSelectTreeMSq != ''">
+			<![CDATA[
+			AND TB_META_URL_SELECT_TREE_M_SQ = #{tbMetaUrlSelectTreeMSq}
+			]]>
+		</if>
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="searchUrl != null and searchUrl != ''">
+			<![CDATA[
+			AND url LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>	
+		
+		<if test="tableName != null and tableName != ''">
+			<![CDATA[
+			AND TABLE_NAME LIKE '%' || #{tableName} || '%'
+			]]>
+		</if>			
+		<if test="leftOperand != null and leftOperand != ''">
+			<![CDATA[
+			AND LEFT_OPERAND LIKE '%' || #{leftOperand} || '%'
+			]]>
+		</if>
+		
+		<if test="rightOperand != null and rightOperand != ''">
+			<![CDATA[
+			AND RIGHT_OPERAND LIKE '%' || #{rightOperand} || '%'
+			]]>
+		</if>
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.TB_META_URL_SELECT_TREE_D_CONDITION_SQ,
+			A.PREPEND,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			A.FRST_REGISTER_ID,
+			A.LEFT_OPERAND,
+			A.RIGHT_OPERAND,
+			A.OPERATOR,
+			A.TB_META_URL_SELECT_TREE_D_SQ,
+			A.CONDITION_ORD,
+			A.DEL_YN,
+			B.TABLE_NAME,
+			D.URL,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SELECT_TREE_D_CONDITION_SQ asc) as RN			
+		FROM
+			TB_META_URL_SELECT_TREE_D_CONDITION A,
+			TB_META_URL_SELECT_TREE_D B,
+			TB_META_URL_SELECT_TREE_M C,
+			COMTNPROGRMLIST D
+		WHERE
+			A.DEL_YN <> 'Y' 
+			AND A.TB_META_URL_SELECT_TREE_D_SQ = B.TB_META_URL_SELECT_TREE_D_SQ
+			AND B.TB_META_URL_SELECT_TREE_M_SQ = C.TB_META_URL_SELECT_TREE_M_SQ 
+			AND C.PROGRM_FILE_NM = D.PROGRM_FILE_NM ]]>
+		
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+	
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+		
+	</select>
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_SELECT_TREE_D_CONDITION_SQ desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql" />	
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />	
+	</select>
+
+</mapper>

@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bbsCommentReaction">
+
+	<resultMap id="resultMapObj" type="nexchal.com.bbs.vo.BbsCommentReaction">
+		<result property="nttId" column="NTT_ID" />
+		<result property="bbsId" column="BBS_ID" />
+		<result property="nttNo" column="NTT_NO" />
+		<result property="answerNo" column="ANSWER_NO" />
+		<result property="wrterId" column="WRTER_ID" />
+		<result property="wrterNm" column="WRTER_NM" />
+		<result property="answer" column="ANSWER" />	
+		<result property="useAt" column="USE_AT" />		
+		<result property="password" column="PASSWORD" />		
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="answerCnt" column="ANSWER_CNT" />
+		<result property="parentAnswerNo" column="PARENT_ANSWER_NO" />
+		<result property="likeYn" column="LIKE_YN" />
+		<result property="dislikeYn" column="DISLIKE_YN" />
+		<result property="userNm" column="USER_NM" />
+		<result property="userId" column="USER_ID" />
+		
+		<result property="rn" column="RN" />		
+	</resultMap>
+
+	<sql id="conditionSql">
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="bbsNm != null and bbsNm != ''">
+			<![CDATA[
+			AND B.BBS_NM LIKE '%' || #{bbsNm} || '%'
+			]]>
+		</if>
+		
+		<if test="useAt != null and useAt != ''">
+			<![CDATA[
+			AND A.USE_AT = #{useAt} 
+			]]>
+		</if>
+		
+		<if test="answer != null and answer != ''">
+			<![CDATA[
+			AND A.ANSWER LIKE '%' || #{answer} || '%'
+			]]>
+		</if>
+		
+		<if test="nttId != null and nttId != ''">
+			<![CDATA[
+			AND A.NTT_ID = #{nttId} 
+			]]>
+		</if>
+		
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID = #{bbsId}		
+			]]>
+		</if>
+		
+		<if test="nttSj != null and nttSj != ''">
+			<![CDATA[
+			AND B.NTT_SJ LIKE '%' || #{nttSj} || '%'		
+			]]>
+		</if>
+		
+		
+						
+	</sql>
+	
+	
+	<sql id="nextPageConditionSql">
+		<if test="nextAnswerNo != null and nextAnswerNo != ''">
+			<![CDATA[
+			AND A.ANSWER_NO < #{nextAnswerNo}		
+			]]>
+		</if>
+		
+		<if test="topAnswerNo != null and topAnswerNo != ''">
+			<![CDATA[
+			AND A.ANSWER_NO > #{topAnswerNo}		
+			]]>
+		</if>
+						
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.NTT_ID,
+			A.BBS_ID,
+			B.NTT_SJ,
+			C.BBS_NM,
+			A.ANSWER_NO,
+			E.USER_ID,
+			E.USER_NM,
+			A.ANSWER,				
+			TO_CHAR(D.FRST_REGIST_PNTTM, 'YYYY-MM-DD HH24:MI:SS') as FRST_REGIST_PNTTM ,
+			D.FRST_REGISTER_ID,			
+			TO_CHAR(D.LAST_UPDT_PNTTM, 'YYYY-MM-DD HH24:MI:SS') as LAST_UPDT_PNTTM ,
+			D.LAST_UPDUSR_ID,			
+			VOTE_TYPE ,
+			ROW_NUMBER() OVER(ORDER BY A.ANSWER_NO asc) RN
+		FROM
+			COMTNCOMMENT A,
+			COMTNBBS B ,
+			COMTNBBSMASTER C ,
+			TB_BBS_COMMENT_REACTION D ,
+			TB_COM_USER E
+		WHERE			
+			A.NTT_ID = B.NTT_ID
+			AND A.BBS_ID = B.BBS_ID
+			AND B.BBS_ID = C.BBS_ID
+			AND A.ANSWER_NO = D.ANSWER_NO
+			AND A.USE_AT = 'Y'
+			AND B.USE_AT = 'Y'
+			AND ( D.DEL_YN = 'N' or D.DEL_YN is NULL)
+			AND D.frst_register_id = E.esntl_id
+	]]>	
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />		
+	</select>
+
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB.ANSWER_NO desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+		<include refid="nextPageConditionSql" />		
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)		
+	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<![CDATA[ AND A.NTT_ID = #{nttId} ]]>
+	</select>
+	
+	<select id="minKeyValue" resultType="java.util.HashMap">
+		<![CDATA[			
+			SELECT
+				MIN(ANSWER_NO) as minAnswerNo
+			FROM
+				COMTNCOMMENT A
+			WHERE
+				A.USE_AT = 'Y'
+				AND A.NTT_ID = #{nttId}
+				AND A.BBS_ID = #{bbsId}
+		]]>
+		<if test="parentAnswerNo != null and parentAnswerNo != ''">
+			<![CDATA[
+			AND A.PARENT_ANSWER_NO = #{parentAnswerNo}		
+			]]>
+		</if>
+		
+		<if test="parentAnswerNo == null or parentAnswerNo == ''">
+			<![CDATA[
+			AND A.PARENT_ANSWER_NO is null		
+			]]>
+		</if>
+	</select>
+	
+	
+	<update id="mergeReplyReaction" parameterType="java.util.Map">
+		<![CDATA[			
+			MERGE INTO TB_BBS_COMMENT_REACTION A
+			USING	DB_ROOT
+			ON
+			(
+				A.ANSWER_NO = #{answerNo}
+				AND A.FRST_REGISTER_ID = #{esntlId}
+			) 
+			WHEN MATCHED THEN 
+			UPDATE SET A.LAST_UPDT_PNTTM = SYSDATETIME, A.VOTE_TYPE = 
+			( 
+				CASE 
+					WHEN A.VOTE_TYPE = #{voteType} then null
+					ELSE #{voteType}
+				END
+			)			
+			WHEN NOT MATCHED THEN
+			INSERT 
+			( 
+				COMMENT_REACTION_SEQ
+				, ANSWER_NO 
+				, VOTE_TYPE
+				, FRST_REGISTER_ID
+				, LAST_UPDUSR_ID
+				, USER_ID
+			)
+			VALUES
+			(
+				SQ_BBS_COMMENT_REACTION.nextVal
+				, #{answerNo}
+				, #{voteType}
+				, #{esntlId}
+				, #{esntlId}
+				, #{userId}
+			)			
+		]]>		
+	</update>
+	
+	<select id="selectReplyReactionCnt" resultType="egovMap">
+		<![CDATA[			
+			SELECT
+				(SELECT COUNT(*) FROM TB_BBS_COMMENT_REACTION WHERE ANSWER_NO = #{answerNo} and VOTE_TYPE = 'LIKE') as LIKE_CNT
+				, (SELECT COUNT(*) FROM TB_BBS_COMMENT_REACTION WHERE ANSWER_NO = #{answerNo} and VOTE_TYPE = 'DISLIKE') as DISLIKE_CNT			
+			FROM
+				DB_ROOT
+		]]>
+	</select>
+	
+	
+</mapper>

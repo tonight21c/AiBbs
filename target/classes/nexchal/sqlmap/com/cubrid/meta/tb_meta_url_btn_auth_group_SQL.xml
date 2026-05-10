@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="btnAuthGroup">	
+
+	
+	<sql id="conditionSql">		
+		
+		<if test="groupId != null and groupId != '' ">
+			<![CDATA[ 
+			AND GROUP_ID LIKE '%' || #{groupId} || '%'
+			]]>
+		</if>
+		
+		<if test="groupNm != null and groupNm != '' ">
+			<![CDATA[ 
+			AND GROUP_NM LIKE '%' || #{groupNm} || '%'
+			]]>
+		</if>
+		
+		<if test="tbMetaUrlBtnDSq != null and tbMetaUrlBtnDSq != '' ">
+			<![CDATA[ 
+			AND A.TB_META_URL_BTN_D_SQ = #{tbMetaUrlBtnDSq}
+			]]>
+		</if>
+		
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.TB_META_URL_BTN_AUTH_GROUP_SQ,
+			A.TB_META_URL_BTN_D_SQ,
+			A.GROUP_ID,
+			B.GROUP_NM,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_BTN_AUTH_GROUP_SQ ASC) RN
+		FROM
+			TB_META_URL_BTN_AUTH_GROUP	A
+			, COMTNAUTHORGROUPINFO B
+		WHERE
+			A.DEL_YN <> 'Y' 
+			AND A.GROUP_ID = B.GROUP_ID
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_META_URL_BTN_AUTH_GROUP_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_BTN_AUTH_GROUP_SQ desc) pagingRn,
+			TB.* 
+		FROM 
+		(
+	]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		) TB				
+	]]>
+	</select>
+	
+	
+	
+	
+</mapper>

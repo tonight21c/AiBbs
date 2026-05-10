@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="btnMaster">	
+
+	
+	<sql id="conditionSql">		
+		
+		<if test="url != null and url != '' ">
+			<![CDATA[ 
+			AND URL = #{url}
+			]]>
+		</if>
+		
+		<if test="searchUrl != null and searchUrl != '' ">
+			<![CDATA[ 
+			AND URL LIKE '%' || #{searchUrl} || '%'
+			]]>
+		</if>
+		
+		<if test="btnMName != null and btnMName != '' ">
+			<![CDATA[ 
+			AND BTN_M_NAME LIKE '%' || #{btnMName} || '%'
+			]]>
+		</if>		
+		
+			
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			B.URL,
+			A.TB_META_URL_BTN_M_SQ,
+			A.BTN_M_NAME,
+			A.AREA_CSS_CLASS,
+			A.STYLESHEET,
+			A.DEL_YN,
+			A.ORDR,
+			A.PROGRM_FILE_NM,
+			A.FRST_REGISTER_ID,
+			A.FRST_REGIST_PNTTM,
+			A.LAST_UPDUSR_ID,
+			A.LAST_UPDT_PNTTM,
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_BTN_M_SQ asc) RN
+		FROM
+			TB_META_URL_BTN_M A
+			, COMTNPROGRMLIST B
+		WHERE
+			A.DEL_YN <> 'Y' 
+			AND A.PROGRM_FILE_NM = B.PROGRM_FILE_NM
+		]]>
+		<include refid="conditionSql"/>
+
+	</sql>
+	
+	<select id="select" resultType="egovMap">
+	<![CDATA[			
+		SELECT
+			*
+		FROM
+		(	
+	]]>
+		<include refid="selectSql"></include>
+			<![CDATA[
+		)
+		ORDER BY
+			ORDR
+	]]>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TB_META_URL_BTN_M_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+	<![CDATA[
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY TB_META_URL_BTN_M_SQ desc) pagingRn,
+			TB.* 
+		FROM 
+		(
+	]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		) TB				
+	]]>
+	</select>
+	
+	
+	
+	
+</mapper>

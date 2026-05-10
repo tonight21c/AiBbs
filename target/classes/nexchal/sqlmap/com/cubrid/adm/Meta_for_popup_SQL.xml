@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="metaPopupDao">
+	
+		
+	<!-- manage.do 프로그램 생성 -->
+	<update id="modifyPopupProgrm" parameterType="map">
+	<![CDATA[		
+		MERGE INTO COMTNPROGRMLIST A
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = 'Search' || #{manageSubject} || 'Popup'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET 
+		    	PROGRM_KOREAN_NM = #{manageSubjectKor} || '팝업' ,
+				PROGRM_STRE_PATH = '/adm/' || #{mng_type} || '/popup' || #{path} ,				
+				URL = '/adm/' || #{mng_type} || '/popup' || #{path}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+			PROGRM_FILE_NM,
+			PROGRM_KOREAN_NM,
+			PROGRM_STRE_PATH,				
+			URL
+		  )
+	      VALUES 
+	      ( 
+	      	'Search' || #{manageSubject} || 'Popup' ,
+	      	#{manageSubjectKor} || '팝업' ,
+	      	'/adm/' || #{mng_type} || '/popup' || #{path} ,
+	      	'/adm/' || #{mng_type} || '/popup' || #{path}
+	      )
+	]]>		
+	</update>
+	
+	<!-- 검색 폼 정보 생성 -->
+	<update id="modifyUriSearchFrmInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SEARCH_FRM_M C
+		USING	DB_ROOT	
+		ON (  C.PROGRM_FILE_NM = 'Search' || #{manageSubject} || 'Popup'  )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.[action] = '#;'
+		 WHEN NOT MATCHED THEN
+      INSERT ( C.TB_META_URL_SEARCH_FRM_M_SQ, C.PROGRM_FILE_NM)
+      VALUES ( #{tb_meta_url_search_frm_m_sq}, 'Search' || #{manageSubject} || 'Popup' )
+	]]>				
+	</update>
+	
+	<!-- 검색 폼 정보 생성 -->
+	<update id="modifyUriSearchInputInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_SEARCH_INPUT_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       B.DEF_ORDER
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+		 to_camel_case(D.COLUMN_NAME)  = C.INPUT_NAME 
+		 AND D.TABLE_NAME = #{table_name} 
+		 AND C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq} )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.TITLE = D.COLUMN_KOR , input_class = 'frm_input' 
+		         , C.INPUT_NAME = to_camel_case(D.COLUMN_NAME) 
+		         , C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq} 
+		         , INPUT_ORD = D.DEF_ORDER + 2
+		 WHEN NOT MATCHED THEN
+      INSERT ( tb_meta_url_search_input_m_sq,  C.TB_META_URL_SEARCH_FRM_M_SQ, C.TITLE, C.INPUT_NAME, C.INPUT_TYPE,  C.INPUT_CLASS, C.INPUT_ORD)
+      VALUES ( sq_meta_url_search_input_m.nextVal, #{tb_meta_url_search_frm_m_sq}, D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), 'text', 'frm_input', D.DEF_ORDER + 2 )
+	]]>		
+	</update>
+	
+	<!-- 토스트 그리드 정보 생성 -->
+	<update id="modifyToastGridInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TOAST_GRID_INFO_M C
+		USING 
+			DB_ROOT
+		ON ( C.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq} )		 
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.progrm_file_nm = 'Search' || #{manageSubject} || 'Popup'
+		         , C.TB_META_URL_SEARCH_FRM_M_SQ = #{tb_meta_url_search_frm_m_sq}
+		         , C.EVENT_HNDR_CLASS = #{popup_event_hndr_class}
+		 WHEN NOT MATCHED THEN
+		      INSERT ( 	C.tb_meta_url_toast_grid_info_m_sq, C.progrm_file_nm, C.TB_META_URL_SEARCH_FRM_M_SQ, C.EVENT_HNDR_CLASS,  C.READ_DATA_URL)
+		      VALUES ( #{tb_meta_url_toast_grid_info_m_sq} , 'Search' || #{manageSubject} || 'Popup', #{tb_meta_url_search_frm_m_sq}, #{popup_event_hndr_class}, '/grid/data/adm/' || #{mng_type} || #{path}  )
+	]]>		
+	</update>
+	
+	<!-- 토스트 그리드 컬럼 정보 생성 -->
+	<update id="modifyToastGridColumnInfo" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TOAST_GRID_COLUMN_M C
+		USING 
+		(
+			SELECT A.CLASS_NAME AS TABLE_NAME,
+			       A.COMMENT AS TABLE_KOR,   
+			       B.ATTR_NAME AS COLUMN_NAME,
+			       B.COMMENT AS COLUMN_KOR,
+			       B.DEF_ORDER
+			  FROM DB_CLASS  A,                                      
+			       DB_ATTRIBUTE B   
+			 WHERE A.CLASS_NAME = B.CLASS_NAME AND A.CLASS_NAME = #{table_name} AND B.COMMENT IS NOT NULL
+		) D
+		ON (
+			to_camel_case(D.COLUMN_NAME)  = C.[NAME] 
+			AND D.TABLE_NAME = #{table_name}
+			AND C.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq} 
+		 )
+		WHEN MATCHED THEN
+		      UPDATE 
+		         SET C.HEADER = D.COLUMN_KOR, C.COLUMN_ORD = D.DEF_ORDER + 1
+		 WHEN NOT MATCHED THEN
+		      INSERT ( tb_meta_url_toast_grid_column_m_sq , C.HEADER, C.[NAME], C.COLUMN_ORD , TB_META_URL_TOAST_GRID_INFO_M_SQ )
+		      VALUES ( sq_meta_url_toast_grid_column_m.nextVal , D.COLUMN_KOR, to_camel_case(D.COLUMN_NAME), D.DEF_ORDER + 1, #{tb_meta_url_toast_grid_info_m_sq} )
+	]]>		
+	</update>	
+	
+	
+	<!-- 뷰 정보 생성 생성 -->
+	<update id="modifyPopupView" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_VIEW_INFO_M A		
+		USING DB_ROOT
+		ON (
+		 	A.PROGRM_FILE_NM = 'Search' || #{manageSubject} || 'Popup'
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET				
+			TB_META_URL_VIEW_GROUP_M_SQ = '6'
+			, VIEW_JSP_PATH = #{popupJspViewPath}
+		 WHEN NOT MATCHED THEN
+	      INSERT 
+	      (
+	      	TB_META_URL_VIEW_INFO_M_SQ
+	      	, PROGRM_FILE_NM
+			, TB_META_URL_VIEW_GROUP_M_SQ
+			, VIEW_JSP_PATH
+		  )
+	      VALUES 
+	      ( 
+	      	SQ_META_URL_VIEW_INFO_M.nextVal
+	      	, 'Search' || #{manageSubject} || 'Popup'
+			, '6'
+			, #{popupJspViewPath}
+	      )
+	]]>	
+	</update>
+	
+	<update id="addRowNumberColumn" parameterType="map">
+	<![CDATA[		
+		MERGE INTO TB_META_URL_TOAST_GRID_COLUMN_M A
+		USING DB_ROOT 		
+		ON (
+		 A.[NAME]  = 'rn' 
+		 AND A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq} 
+		)
+		WHEN MATCHED THEN
+		UPDATE 
+			SET A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+		WHEN NOT MATCHED THEN		
+		INSERT  
+		(		
+			tb_meta_url_toast_grid_column_m_sq ,
+			HEADER,
+			[NAME],
+			FORMATTER,
+			REQUIRED,
+			EDITOR_TYPE,
+			[DATA_TYPE],
+			KEY_FIELD_YN,
+			COLUMN_ORD,
+			HIDDEN,
+			ELLIPSIS,
+			CLASSNAME,
+			ALIGN,
+			CLICK_HNDLR_METHOD,
+			COLUMN_WIDTH,
+			TB_META_URL_TOAST_GRID_INFO_M_SQ
+		)
+		VALUES
+		(
+			sq_meta_url_toast_grid_column_m.nextVal ,
+			'No.',
+			'rn',
+			NULL,
+			'false',
+			NULL,
+			'string',
+			'false',
+			1,
+			'false',
+			NULL,
+			NULL,
+			'center',
+			NULL,
+			80,
+			#{tb_meta_url_toast_grid_info_m_sq}
+		);
+		
+	]]>	
+	</update>
+	
+	<update id="addSelectBtn" parameterType="map">
+	<![CDATA[		
+	MERGE INTO TB_META_URL_TOAST_GRID_COLUMN_M A
+	USING DB_ROOT 		
+	ON (
+	 A.[NAME]  = 'confirmBtn' 
+	 AND A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq} 
+	)
+	WHEN MATCHED THEN
+	UPDATE 
+		SET A.TB_META_URL_TOAST_GRID_INFO_M_SQ = #{tb_meta_url_toast_grid_info_m_sq}
+	WHEN NOT MATCHED THEN		
+	INSERT 
+	(		
+		TB_META_URL_TOAST_GRID_COLUMN_M_SQ ,
+		HEADER,
+		[NAME],
+		FORMATTER,
+		REQUIRED,
+		EDITOR_TYPE,
+		[DATA_TYPE],
+		KEY_FIELD_YN,
+		COLUMN_ORD,
+		HIDDEN,
+		ELLIPSIS,
+		CLASSNAME,
+		ALIGN,
+		CLICK_HNDLR_METHOD,
+		COLUMN_WIDTH,
+		TB_META_URL_TOAST_GRID_INFO_M_SQ
+	)
+	VALUES
+	(
+		SQ_META_URL_TOAST_GRID_COLUMN_M.nextVal ,
+		'선택',
+		'confirmBtn',
+		'replaceSelectBtn',
+		'false',
+		NULL,
+		'string',
+		'false',
+		1,
+		'false',
+		NULL,
+		NULL,
+		'center',
+		'Search' || #{manageSubject} || 'Popup' || 'selectItemAndSendData',
+		60,
+		#{tb_meta_url_toast_grid_info_m_sq}
+	);
+		
+	]]>	
+	</update>
+	
+</mapper>

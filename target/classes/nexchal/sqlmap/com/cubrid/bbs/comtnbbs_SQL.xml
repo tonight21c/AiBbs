@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bbsData">
+
+	<resultMap id="resultMapObj" type="nexchal.com.bbs.vo.BbsReaction">
+		<result property="nttId" column="NTT_ID" />
+		<result property="bbsId" column="BBS_ID" />
+		<result property="nttNo" column="NTT_NO" />
+		<result property="nttSj" column="NTT_SJ" />
+		<result property="nttCn" column="NTT_CN" />
+		<result property="nttCnWithoutHtml" column="NTT_CN_WITHOUT_HTML" />		
+		<result property="answerAt" column="ANSWER_AT" />
+		<result property="parntscttNo" column="PARNTSCTT_NO" />
+		<result property="answerLc" column="ANSWER_LC" />
+		<result property="sortOrdr" column="SORT_ORDR" />
+		<result property="rdcnt" column="RDCNT" />
+		<result property="useAt" column="USE_AT" />
+		<result property="ntceBgnde" column="NTCE_BGNDE" />
+		<result property="ntceEndde" column="NTCE_ENDDE" />
+		<result property="ntcrId" column="NTCR_ID" />
+		<result property="ntcrNm" column="NTCR_NM" />
+		<result property="password" column="PASSWORD" />
+		<result property="atchFileId" column="ATCH_FILE_ID" />
+		<result property="frstRegistPnttm" column="FRST_REGIST_PNTTM" />
+		<result property="frstRegisterId" column="FRST_REGISTER_ID" />
+		<result property="lastUpdtPnttm" column="LAST_UPDT_PNTTM" />
+		<result property="lastUpdusrId" column="LAST_UPDUSR_ID" />
+		<result property="blogId" column="BLOG_ID" />
+		<result property="bbsNm" column="BBS_NM" />
+		<result property="secretYn" column="SECRET_YN" />
+		<result property="FROMntceBgndeTOntceEndde" column="FROMntceBgndeTOntceEndde" />
+		<result property="likeYn" column="LIKE_YN" />
+		<result property="dislikeYn" column="DISLIKE_YN" />
+		<result property="likeCnt" column="LIKE_CNT" />
+		<result property="dislikeCnt" column="DISLIKE_CNT" />
+		<result property="stsfdgPt" column="STSFDG_PT" />
+		<result property="userStsfdgPt" column="USER_STSFDG_PT" />
+		<result property="category" column="CATEGORY" />
+		<result property="topYn" column="TOP_YN" />		
+		<result property="ntcrNickname" column="NTCR_NICKNAME" />
+		<result property="clientIp" column="CLIENT_IP" />
+		
+		
+		<result property="rn" column="RN" />		
+	</resultMap>
+
+	<sql id="conditionSql">
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<if test="bbsNm != null and bbsNm != ''">
+			<![CDATA[
+			AND B.BBS_NM LIKE '%' || #{bbsNm} || '%'
+			]]>
+		</if>
+		
+		<if test="nttSj != null and nttSj != ''">
+			<![CDATA[
+			AND A.NTT_SJ LIKE '%' || #{nttSj} || '%'
+			]]>
+		</if>
+		
+		<if test="nttCn != null and nttCn != ''">
+			<![CDATA[
+			AND A.NTT_CN LIKE '%' || #{nttCn} || '%'
+			]]>
+		</if>
+		
+		<if test="ntcrNm != null and ntcrNm != ''">
+			<![CDATA[
+			AND (
+				A.NTCR_NM LIKE '%' || #{ntcrNm} || '%'
+				OR A.NTCR_ID LIKE '%' || #{ntcrNm} || '%'
+			)
+			]]>
+		</if>
+		
+		<choose>
+			<when test="searchTarget == 'sj_cn'"><![CDATA[ AND ( A.NTT_SJ LIKE '%' || #{searchKeyword} || '%' 
+				OR REGEXP_REPLACE(A.NTT_CN, '<[^>]+>', '') LIKE '%' || #{searchKeyword} || '%'
+			)]]></when>
+			<when test="searchTarget == 'nttSj'"><![CDATA[ AND A.NTT_SJ LIKE '%' || #{searchKeyword} || '%' ]]></when>
+			<when test="searchTarget == 'nttCn'"><![CDATA[ AND REGEXP_REPLACE(A.NTT_CN, '<[^>]+>', '') LIKE '%' || #{searchKeyword} || '%' ]]></when>
+			<when test="searchTarget == 'ntcrNm'"><![CDATA[ A.NTCR_NM LIKE '%' || #{searchKeyword} || '%' ]]></when>		
+		</choose>
+		
+		<if test="bbsId != null and bbsId != ''">
+			<![CDATA[
+			AND A.BBS_ID = #{bbsId}		
+			]]>
+		</if>						
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			A.NTT_ID,
+			A.BBS_ID,
+			A.NTT_NO,
+			A.NTT_SJ,
+			REGEXP_REPLACE(A.NTT_CN, '<[^>]+>', '') AS NTT_CN_WITHOUT_HTML,
+			NTT_CN,
+			A.ANSWER_AT,
+			A.PARNTSCTT_NO,
+			A.ANSWER_LC,
+			A.SORT_ORDR,
+			A.RDCNT,
+			A.USE_AT,
+			REPLACE(A.NTCE_BGNDE, 'T', ' ' ) as NTCE_BGNDE,			
+			REPLACE(A.NTCE_ENDDE, 'T', ' ' ) as NTCE_ENDDE,
+			A.NTCR_ID,
+			A.NTCR_NM,
+			A.[PASSWORD] as "PASSWORD",
+			A.ATCH_FILE_ID,			
+			TO_CHAR(A.FRST_REGIST_PNTTM, 'YYYY-MM-DD') as FRST_REGIST_PNTTM ,
+			A.FRST_REGISTER_ID,			
+			TO_CHAR(A.LAST_UPDT_PNTTM, 'YYYY-MM-DD') as LAST_UPDT_PNTTM ,
+			A.LAST_UPDUSR_ID,
+			A.BLOG_ID,
+			B.BBS_NM,
+			A.SECRET_YN,
+			A.CATEGORY,
+			A.TOP_YN,
+			A.NTCR_NICKNAME,
+			A.CLIENT_IP,
+			( SELECT NVL(COUNT(BBS_REACTION_SEQ), 0) FROM TB_BBS_REACTION E WHERE E.NTT_ID = A.NTT_ID AND E.BBS_ID = A.BBS_ID AND E.VOTE_TYPE = 'LIKE' AND E.DEL_YN <> 'Y' ) AS LIKE_CNT ,
+			( SELECT NVL(COUNT(BBS_REACTION_SEQ), 0) FROM TB_BBS_REACTION F WHERE F.NTT_ID = A.NTT_ID AND F.BBS_ID = A.BBS_ID AND F.VOTE_TYPE = 'DISLIKE' AND F.DEL_YN <> 'Y') AS DISLIKE_CNT ,
+			( SELECT NVL2(BBS_REACTION_SEQ, 'Y', 'N') FROM TB_BBS_REACTION G WHERE G.NTT_ID = A.NTT_ID AND G.BBS_ID = A.BBS_ID AND G.VOTE_TYPE = 'LIKE' AND G.DEL_YN <> 'Y' AND G.FRST_REGISTER_ID = #{esntlId} ) AS LIKE_YN ,
+			( SELECT NVL2(BBS_REACTION_SEQ, 'Y', 'N') FROM TB_BBS_REACTION H WHERE H.NTT_ID = A.NTT_ID AND H.BBS_ID = A.BBS_ID AND H.VOTE_TYPE = 'DISLIKE' AND H.DEL_YN <> 'Y' AND H.FRST_REGISTER_ID = #{esntlId} ) AS DISLIKE_YN ,
+			( SELECT NVL(AVG(STSFDG_PT),0) FROM TB_BBS_REACTION I WHERE I.NTT_ID = A.NTT_ID AND I.BBS_ID = A.BBS_ID AND I.DEL_YN <> 'Y' AND I.STSFDG_PT IS NOT NULL ) AS STSFDG_PT ,
+			( SELECT NVL(STSFDG_PT,0) FROM TB_BBS_REACTION J WHERE J.NTT_ID = A.NTT_ID AND J.BBS_ID = A.BBS_ID AND J.DEL_YN <> 'Y' AND J.STSFDG_PT IS NOT NULL AND J.FRST_REGISTER_ID = #{esntlId}  ) AS USER_STSFDG_PT ,
+			REPLACE(A.NTCE_BGNDE, 'T', ' ' ) || '~' || REPLACE(A.NTCE_ENDDE, 'T', ' ' ) as FROMntceBgndeTOntceEndde,			
+			ROW_NUMBER() OVER(ORDER BY A.NTT_ID asc) RN
+		FROM
+			COMTNBBS A
+			, COMTNBBSMASTER B
+		WHERE
+			A.BBS_ID = B.BBS_ID
+			AND A.USE_AT = 'Y'		
+	]]>	
+	
+	</sql>
+
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql" />		
+	</select>
+	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB.NTT_ID desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	]]>
+	</select>
+	
+
+	<select id="selectPagingBbs" resultType="egovMap">
+	<![CDATA[
+	WITH NOT_HOT_BBS AS (
+		SELECT * FROM ( 
+			SELECT
+			ROW_NUMBER() OVER(ORDER BY TB.NTT_ID desc) pagingRn,
+			 TB.* FROM (]]>
+		<include refid="selectSql"></include>
+		<![CDATA[
+			AND	A.TOP_YN <> 'Y'
+			AND 
+			(
+				 A.SECRET_YN <> 'Y'
+				]]>
+				<if test="esntlId != null and esntlId != ''">
+					<![CDATA[ OR ( A.SECRET_YN = 'Y' AND A.FRST_REGISTER_ID = #{esntlId} )]]> 
+				</if>
+			<![CDATA[
+			)
+		]]>
+		<include refid="searchConditionSql" />				
+	<![CDATA[
+	       ) TB ) Z WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}
+	), HOT_BBS AS (
+		SELECT 0 as pagingRn, TB2.*
+		FROM (
+	 ]]>
+		<include refid="selectSql"></include>
+	<![CDATA[
+		AND A.BBS_ID = #{bbsId} AND A.TOP_YN = 'Y'
+		) TB2
+	)
+	
+	SELECT * FROM HOT_BBS
+	UNION ALL
+	SELECT * FROM NOT_HOT_BBS
+	
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+		<include refid="selectSql"></include>
+		<![CDATA[
+			AND	A.TOP_YN <> 'Y'
+			AND 
+			(
+				 A.SECRET_YN <> 'Y'
+				]]>
+				<if test="esntlId != null and esntlId != ''">
+					<![CDATA[ OR ( A.SECRET_YN = 'Y' AND A.FRST_REGISTER_ID = #{esntlId} )]]> 
+				</if>
+			<![CDATA[
+			)
+		]]>
+		<include refid="searchConditionSql" />
+	<![CDATA[	)	]]>
+	</select>
+
+	<select id="selectAll" resultType="egovMap">
+
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql" />
+
+	</select>
+	
+	<select id="selectDetail" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<![CDATA[ AND A.NTT_ID = #{nttId} ]]>
+		<if test="password != null and password != ''">
+			<![CDATA[
+			AND A.PASSWORD = #{password}		
+			]]>
+		</if>
+	</select>
+	
+	<select id="selectBbsThumbImgList" resultType="egovMap">
+		<![CDATA[
+			SELECT
+				*
+			FROM COMTNFILEDETAIL			 
+		]]>
+		<![CDATA[ WHERE LOWER(file_extsn) in ('png', 'jpg','gif','tiff','jpeg' )
+		AND FILE_SN = 0 ]]>
+		<foreach collection="atchFileIdList" item="atchFileId" open=" AND ATCH_FILE_ID IN (" close=")" separator=",">
+			<![CDATA[ #{atchFileId} ]]>
+		</foreach>
+		
+	</select>
+	
+	
+</mapper>

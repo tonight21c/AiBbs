@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bbsMngGroup">	
+
+	<resultMap id="resultMapObj" type="nexchal.com.bbs.vo.BbsMngVO">
+		<result column="GROUP_ID" property="groupId" />
+		<result column="GROUP_NM" property="groupNm" />
+		<result column="USER_ID" property="userId" />
+		<result column="USER_NM" property="userNm" />
+		<result column="CREAT_DE" property="creatDe" />			
+		<result column="DEL_YN" property="delYn" />
+		<result column="AUTHOR_CODE" property="authorCode" />
+		<result column="BBS_ID" property="bbsId" />
+		<result column="COMTNBBSMNGGROUP_SQ" property="comtnbbsmnggroupSq" />
+		
+		
+	</resultMap>
+	
+	<sql id="conditionSql">
+		<if test="groupId != null and groupId != ''">
+			<![CDATA[
+			AND A.GROUP_ID = #{groupId}
+			]]>
+		</if>	
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<include refid="conditionSql"/>	
+	
+		<if test="groupId != null and groupId != ''">
+			<![CDATA[
+			AND (
+				B.GROUP_ID like '%' || #{groupId} || '%'
+				OR B.GROUP_NM like '%' || #{groupId} || '%'
+			)
+			]]>
+		</if>		
+		<if test="bbsNm != null and bbsNm != ''">
+			<![CDATA[
+			AND (
+				C.BBS_NM like '%' || #{bbsNm} || '%'
+			)
+			]]>
+		</if>	
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[
+		SELECT		
+			A.BBS_ID
+			, A.GROUP_ID
+			, TO_CHAR(A.CREAT_DT, 'YYYY-MM-DD') AS CREAT_DT
+			, A.COMTNBBSMNGGROUP_SQ
+			, B.BBS_NM
+			, C.GROUP_NM
+			, ROW_NUMBER() OVER(ORDER BY COMTNBBSMNGGROUP_SQ ASC) AS RN
+		FROM
+			COMTNBBSMNGGROUP A
+			,  COMTNBBSMASTER B
+			,  COMTNAUTHORGROUPINFO C
+		WHERE
+			A.BBS_ID = B.BBS_ID
+			AND A.GROUP_ID = C.GROUP_ID
+			AND A.BBS_ID = #{bbsId}
+	]]>
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY COMTNBBSMNGGROUP_SQ desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>	
+	
+	</select>
+	
+	<select id="checkBbsMngAuth" resultType="int">	
+		<![CDATA[ 
+		
+			SELECT 1
+			FROM
+			COMTNBBSMNGGROUP A
+			, TB_COM_GROUP_MEMBER B
+			WHERE A.GROUP_ID = B.GROUP_ID
+			AND B.ESNTL_ID = #{uniqId} 
+			AND A.BBS_ID = #{bbsId}
+		]]>		
+	</select>
+	
+	
+	
+	
+</mapper>

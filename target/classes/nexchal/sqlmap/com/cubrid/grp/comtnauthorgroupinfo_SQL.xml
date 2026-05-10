@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="groupInfo">	
+
+	<resultMap id="resultMapObj" type="nexchal.com.auth.vo.GroupVO">
+		<result column="GROUP_ID" property="groupId" />
+		<result column="GROUP_NM" property="groupNm" />
+		<result column="GROUP_CREAT_DE" property="groupCreatDe" />
+		<result column="GROUP_DC" property="groupDc" />
+		<result column="MENU_NO" property="menuNo" />
+		<result column="UPPER_GROUP_ID" property="upperGroupId" />
+		<result column="IS_LEAF" property="isLeaf" />
+		<result column="GROUP_ORDR" property="groupOrdr" />
+		
+		
+		
+		
+	</resultMap>
+	
+	<sql id="conditionSql">
+		<if test="groupId != null and groupId != ''">
+			<![CDATA[
+			AND GROUP_ID = #{groupId}
+			]]>
+		</if>	
+		
+	</sql>
+	
+	<sql id="searchConditionSql">
+		<include refid="conditionSql"/>	
+	
+		<if test="groupId != null and groupId != ''">
+			<![CDATA[
+			AND GROUP_ID like '%' || #{groupId} || '%'
+			]]>
+		</if>
+		<if test="groupNm != null and groupNm != ''">
+			<![CDATA[
+			AND GROUP_NM like '%' || #{groupNm} || '%'
+			]]>
+		</if>
+		<if test="groupDc != null and groupDc != ''">
+			<![CDATA[
+			AND GROUP_DC like '%' || #{groupDc} || '%'
+			]]>
+		</if>	
+	</sql>
+
+
+	<sql id="selectSql">
+	<![CDATA[			
+		SELECT
+			GROUP_ID,
+			GROUP_NM,
+			GROUP_CREAT_DE,
+			GROUP_DC,
+			DEL_YN,
+			UPPER_GROUP_ID,
+			#{menuNo} as MENU_NO ,
+			ROW_NUMBER() OVER(ORDER BY GROUP_ID asc) as RN
+		FROM
+			comtnauthorgroupinfo ]]>		
+	<![CDATA[		
+		WHERE DEL_YN <> 'Y'
+	]]>
+	</sql>
+	
+	<select id="select" resultMap="resultMapObj">
+		<include refid="selectSql"></include>
+		<include refid="conditionSql"/>
+	</select>	
+	
+	<select id="selectPaging" resultType="egovMap">
+	<![CDATA[
+		SELECT 
+			* 
+		FROM 
+		( 
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY GROUP_ID desc) pagingRn,
+				TB.* 
+			FROM 
+			(
+		]]>
+			<include refid="selectSql"></include>		
+			<include refid="searchConditionSql"/>
+	<![CDATA[
+	       	) TB 
+		) Z
+		WHERE pagingRn BETWEEN #{firstIndex} + 1 AND #{firstIndex} + #{recordCountPerPage}		
+	]]>
+	</select>
+
+	<select id="totCnt" resultType="int">
+	<![CDATA[
+		SELECT
+			count(*) as totCnt
+		FROM
+			( ]]>
+			<include refid="selectSql"></include>
+			<include refid="searchConditionSql"/>
+	<![CDATA[	)		
+	]]>
+	</select>
+	
+	<select id="selectAll" resultType="egovMap">
+	
+		<include refid="selectSql"></include>
+		<include refid="searchConditionSql"/>	
+	
+	</select>
+	
+	<!-- toast grid Tree 목록용 필수값 - id, upperId, rowOrdr -->
+	<select id="selectAllGroupTree" resultType="nexchal.com.toast.grid.vo.ToastGridTree">
+	<![CDATA[
+		SELECT
+			GROUP_ID as groupId,
+			GROUP_ID as id,
+			GROUP_NM as groupNm,
+			GROUP_NM as text,
+			#{menuNo} as menuNo,
+			#{bbsId} as bbsId,
+			#{esntlId} as esntlId,
+			TO_CHAR(GROUP_CREAT_DE, 'YYYY-MM-DD') AS groupCreatDe,
+			GROUP_DC as groupDc,
+			DECODE(connect_by_isleaf, 0, '0', 1, '1' ) AS isLeaf ,				
+			LEVEL as lvl ,
+			UPPER_GROUP_ID as upperGroupId,
+			UPPER_GROUP_ID as upperId,
+			GROUP_ORDR as groupOrdr,
+			GROUP_ORDR as rowOrdr
+		FROM
+		(
+			SELECT * FROM COMTNAUTHORGROUPINFO WHERE DEL_YN <> 'Y' AND GROUP_ID <> '0'
+		)			
+		START WITH
+			UPPER_GROUP_ID = 0
+		CONNECT BY NOCYCLE
+			PRIOR GROUP_ID = UPPER_GROUP_ID
+		ORDER SIBLINGS BY
+			GROUP_ORDR ]]>
+	</select>
+	
+	
+</mapper>
